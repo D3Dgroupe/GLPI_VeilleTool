@@ -7,6 +7,27 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.12.0] - 2026-12-03
+
+### Ajouté
+
+- **Classification des données d'un flux** : *Interne* (défaut) ou
+  *Publique*. Elle dit si le contenu collecté peut sortir de l'entreprise,
+  par exemple vers une IA externe via le plugin AIHub. Une carte saisie à la
+  main est toujours interne.
+- **Interface de lecture `PublicApiV1`** (`src/Api`) pour les autres
+  plugins : liste des cartes par lots, carte en texte brut borné,
+  technologies reconnues, technologies suivies. Lecture seule, droit de
+  lecture des cartes vérifié à chaque appel, y compris hors session.
+- **Hook `veilletool_card_badges`** : un plugin peut poser des pastilles sur
+  les cartes (observatoire, liste, détail), en un seul appel par page. Les
+  valeurs reçues sont filtrées ; sans plugin branché, rien ne change.
+
+### Mise à jour
+
+- Tous les flux existants passent en *Interne* : déclarer publics ceux qui
+  le sont.
+
 ## [1.11.0] - 2026-11-20
 
 ### Ajouté

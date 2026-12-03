@@ -188,6 +188,7 @@ function plugin_veilletool_createSchema()
             `max_items`       int NOT NULL DEFAULT '50',
             `fetch_full_content` tinyint NOT NULL DEFAULT '0',
             `content_selector` varchar(255) NOT NULL DEFAULT '',
+            `classification`  varchar(20) NOT NULL DEFAULT 'interne',
             `interest`        int NOT NULL DEFAULT '50',
             `users_id`        int {$default_key_sign} NOT NULL DEFAULT '0',
             `last_import`     timestamp NULL DEFAULT NULL,
