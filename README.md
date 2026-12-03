@@ -1178,6 +1178,72 @@ l'ensemble.
 
 ---
 
+## Intégration avec d'autres plugins (AIHub)
+
+VeilleTool fonctionne seul. Deux points d'entrée, en lecture seule, permettent
+à un autre plugin (par exemple **AIHub**, la passerelle IA) de s'appuyer sur
+la veille **sans toucher à ses tables**. Sans plugin branché, rien ne change.
+
+### Classification des sources
+
+Chaque flux porte une **classification des données** (fiche du flux) :
+
+- **Interne** (défaut) : le contenu ne sort pas de l'entreprise ;
+- **Publique** : contenu publié librement (bulletins d'éditeurs, CERT-FR…),
+  qui peut être confié à un service extérieur.
+
+Une carte saisie à la main est toujours interne. À la mise à jour vers la
+1.12.0, tous les flux existants deviennent internes : c'est à un
+administrateur de déclarer publics ceux qui le sont.
+
+### Interface de lecture `PublicApiV1`
+
+```php
+use GlpiPlugin\Veilletool\Api\PublicApi;
+
+$api = PublicApi::forCurrentSession();   // dans une page
+$api = PublicApi::forUser($users_id);    // hors session (tâche de fond)
+
+$api->listArticles($since, $afterId, 100);   // cartes modifiées depuis $since, par lots
+$api->getArticle($id);                       // une carte, contenu en texte brut (20 000 caractères max)
+$api->getArticleTechnologies([$id1, $id2]);  // technologies reconnues
+$api->getFollowedTechnologies();             // technologies suivies
+```
+
+- Le droit **Cartes de veille : lecture** est vérifié à **chaque appel** ;
+  sinon `GlpiPlugin\Veilletool\Api\AccessDenied`. Hors session, le compte
+  doit être actif et l'un de ses profils doit porter ce droit.
+- Chaque carte renvoie `source_classification` (`public` ou `interne`).
+- Retours en tableaux simples, contrat stable pour toute la 1.x
+  (`PublicApiV1::VERSION` = `1.0`). Détail des champs : `src/Api/PublicApiV1.php`.
+
+### Pastilles sur les cartes : hook `veilletool_card_badges`
+
+Un plugin peut poser jusqu'à trois pastilles par carte (observatoire, liste,
+détail). Le hook est appelé **une fois par page** pour toutes les cartes
+affichées :
+
+```php
+$PLUGIN_HOOKS['veilletool_card_badges']['monplugin'] = 'monplugin_badges';
+
+function monplugin_badges(array $param): array
+{
+    // $param['article_ids'] : cartes affichées ; $param['users_id'] : lecteur.
+    // Le plugin applique lui-même les droits du lecteur.
+    $param['badges'][$article_id][] = [
+        'label' => 'Pertinente', 'level' => 'pertinente',
+        'score' => 72, 'assets' => 3, 'summary' => '…', 'url' => '/plugins/…',
+    ];
+    return $param;
+}
+```
+
+Tout ce qui revient est filtré (`src/Cards/CardBadges.php`) : niveaux dans une
+liste fermée (`critique`, `pertinente`, `a_surveiller`, `non_pertinente`,
+`indeterminee`, `en_cours`, `erreur`), textes bornés et échappés, liens limités
+aux pages de GLPI. Si le hook échoue, l'erreur va dans `files/_log/veilletool.log`
+et les cartes s'affichent normalement.
+
 ## Structure du plugin
 
 ```

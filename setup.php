@@ -25,7 +25,7 @@ use GlpiPlugin\Veilletool\ScorePreset;
 use GlpiPlugin\Veilletool\Source;
 use GlpiPlugin\Veilletool\Technology;
 
-define('PLUGIN_VEILLETOOL_VERSION', '1.11.0');
+define('PLUGIN_VEILLETOOL_VERSION', '1.12.0');
 
 /**
  * Zone de contenu des pages du CERT-FR, posée par la migration vers la

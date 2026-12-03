@@ -1,0 +1,22 @@
+{#
+ # Pastilles posées par d'autres plugins (AIHub…) via le hook
+ # « veilletool_card_badges ». Valeurs déjà filtrées par CardBadges ; le
+ # gabarit les échappe comme tout texte. Rien n'est rendu sans pastille.
+ #}
+{% if badges is not empty %}
+    <div class="veille-ext-badges">
+        {% for badge in badges %}
+            {% set title = badge.summary
+                ~ (badge.score is not null ? (badge.summary ? ' - ' : '') ~ __('score', 'veilletool') ~ ' ' ~ badge.score : '')
+                ~ (badge.assets is not null ? ' - ' ~ badge.assets ~ ' ' ~ __('actif(s) concerné(s)', 'veilletool') : '') %}
+            {% if badge.url %}
+                <a href="{{ path(badge.url) }}" class="veille-ext-badge text-reset" data-veille-level="{{ badge.level }}"
+                   title="{{ title }}">
+            {% else %}
+                <span class="veille-ext-badge" data-veille-level="{{ badge.level }}" title="{{ title }}">
+            {% endif %}
+                <i class="ti ti-sparkles"></i>{{ badge.label }}{% if badge.assets is not null and badge.assets > 0 %}<span class="veille-ext-badge-count">{{ badge.assets }}</span>{% endif %}
+            {% if badge.url %}</a>{% else %}</span>{% endif %}
+        {% endfor %}
+    </div>
+{% endif %}

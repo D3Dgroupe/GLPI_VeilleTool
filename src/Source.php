@@ -35,6 +35,18 @@ class Source extends CommonDBTM
     public const TYPE_ATOM = 'atom';
 
     /**
+     * Classification des données d'une source.
+     *
+     * Elle dit si le contenu collecté peut sortir de l'entreprise : seul un
+     * flux public (bulletin d'éditeur, CERT-FR…) peut être confié à un
+     * service extérieur, par exemple une IA externe via le plugin AIHub.
+     * Tout le reste est interne, et c'est la valeur par défaut : une source
+     * oubliée ne laisse rien sortir.
+     */
+    public const CLASSIFICATION_PUBLIC   = 'public';
+    public const CLASSIFICATION_INTERNAL = 'interne';
+
+    /**
      * Notes d'intérêt déjà lues, pour la durée de la requête.
      *
      * @var array<int, int>
@@ -74,6 +86,54 @@ class Source extends CommonDBTM
     }
 
     /**
+     * Libellés des classifications possibles d'une source.
+     *
+     * @return array<string, string>
+     */
+    public static function getClassifications(): array
+    {
+        return [
+            self::CLASSIFICATION_INTERNAL => __('Interne (ne sort pas de l\'entreprise)', 'veilletool'),
+            self::CLASSIFICATION_PUBLIC   => __('Publique (contenu publié librement)', 'veilletool'),
+        ];
+    }
+
+    /**
+     * Classification de plusieurs sources, en une requête.
+     *
+     * Une source inconnue (carte manuelle, flux effacé) est interne.
+     *
+     * @param int[] $sources_ids
+     *
+     * @return array<int, string>
+     */
+    public static function getClassificationsFor(array $sources_ids): array
+    {
+        /** @var \DBmysql $DB */
+        global $DB;
+
+        $sources_ids = array_values(array_unique(array_filter(array_map('intval', $sources_ids))));
+        if ($sources_ids === []) {
+            return [];
+        }
+
+        $result = [];
+        foreach (
+            $DB->request([
+                'SELECT' => ['id', 'classification'],
+                'FROM'   => self::getTable(),
+                'WHERE'  => ['id' => $sources_ids],
+            ]) as $row
+        ) {
+            $result[(int) $row['id']] = (string) $row['classification'] === self::CLASSIFICATION_PUBLIC
+                ? self::CLASSIFICATION_PUBLIC
+                : self::CLASSIFICATION_INTERNAL;
+        }
+
+        return $result;
+    }
+
+    /**
      * Libellé d'un type de source.
      *
      * @param string $type
@@ -108,6 +168,7 @@ class Source extends CommonDBTM
         $this->fields['max_items']  = 50;
         $this->fields['fetch_full_content'] = 0;
         $this->fields['content_selector']   = '';
+        $this->fields['classification']     = self::CLASSIFICATION_INTERNAL;
         $this->fields['interest']   = Settings::getInt('default_interest');
     }
 
@@ -220,6 +281,18 @@ class Source extends CommonDBTM
                 );
                 return false;
             }
+        }
+
+        if (
+            array_key_exists('classification', $input)
+            && !array_key_exists((string) $input['classification'], self::getClassifications())
+        ) {
+            Session::addMessageAfterRedirect(
+                __('Classification invalide.', 'veilletool'),
+                false,
+                ERROR
+            );
+            return false;
         }
 
         if (array_key_exists('fetch_full_content', $input)) {
@@ -342,6 +415,7 @@ class Source extends CommonDBTM
             'item'       => $this,
             'categories' => $ID > 0 ? $this->getCategoryIds() : [],
             'types'      => self::getTypes(),
+            'classifications' => self::getClassifications(),
             'max_pages'  => FeedImporter::MAX_PAGES_PER_COLLECT,
             'params'     => $options + ['canedit' => $this->canUpdateItem()],
         ]);

@@ -669,3 +669,58 @@ tr:hover > .veille-sort-cell .veille-sort-handle {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
 }
+
+/*
+ * Pastilles posées par d'autres plugins (AIHub…) via le hook
+ * « veilletool_card_badges ». La couleur suit le niveau, dans une liste
+ * fermée.
+ */
+.veille-ext-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin-top: .4rem;
+}
+
+.veille-ext-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .1rem .5rem;
+    border-radius: 1rem;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background: var(--tblr-bg-surface-secondary, rgba(0, 0, 0, .05));
+    color: var(--tblr-secondary, #6c757d);
+    text-decoration: none;
+}
+
+.veille-ext-badge-count {
+    margin-left: .15rem;
+    padding: 0 .35rem;
+    border-radius: .6rem;
+    background: rgba(0, 0, 0, .08);
+    font-variant-numeric: tabular-nums;
+}
+
+.veille-ext-badge[data-veille-level="critique"] {
+    background: var(--tblr-red-lt, #fbebeb);
+    color: var(--tblr-red, #d63939);
+}
+
+.veille-ext-badge[data-veille-level="pertinente"] {
+    background: var(--tblr-orange-lt, #fef0e6);
+    color: var(--tblr-orange, #f76707);
+}
+
+.veille-ext-badge[data-veille-level="a_surveiller"] {
+    background: var(--tblr-yellow-lt, #fdf2d7);
+    color: var(--tblr-yellow, #f59f00);
+}
+
+.veille-ext-badge[data-veille-level="erreur"] {
+    background: var(--tblr-red-lt, #fbebeb);
+    color: var(--tblr-red, #d63939);
+    font-weight: 400;
+}

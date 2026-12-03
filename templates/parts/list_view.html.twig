@@ -62,6 +62,7 @@
                                 {% if card.author is not empty %}
                                     <div class="text-secondary small">{{ card.author }}</div>
                                 {% endif %}
+                                {{ include('@veilletool/parts/card_badges.html.twig', {'badges': card.badges}, with_context = false) }}
                             </td>
 
                             <td>
