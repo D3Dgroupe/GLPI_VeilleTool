@@ -774,20 +774,6 @@ msgstr ""
 msgid "Page %1$d / %2$d"
 msgstr ""
 
-#: pager.html.twig:21
-#: pager.html.twig:22
-msgid "Page précédente"
-msgstr ""
-
-#: pager.html.twig:39
-#: pager.html.twig:40
-msgid "Page suivante"
-msgstr ""
-
-#: pager.html.twig:17
-msgid "Pagination"
-msgstr ""
-
 #: sources.html.twig:70
 msgid "Paramètres de la tâche"
 msgstr ""

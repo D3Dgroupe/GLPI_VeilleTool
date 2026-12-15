@@ -7,6 +7,17 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.11.2] - 2026-12-15
+
+### Modifié
+
+- **Pagination de l'Observatoire et des Favoris, comme dans GLPI** (#5).
+  Les flèches « ‹ 3 › » laissent la place au composant natif des listes de
+  GLPI : choix du nombre de lignes par page, « De 1 à 20 sur 148 lignes »,
+  première et dernière page, numéros de page autour de la page affichée.
+  Le nombre de lignes choisi est celui de l'utilisateur dans GLPI, partagé
+  avec les autres listes. Vue cartes et vue liste.
+
 ## [1.11.1] - 2026-12-15
 
 ### Corrigé
