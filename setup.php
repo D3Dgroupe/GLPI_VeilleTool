@@ -31,7 +31,7 @@ define('PLUGIN_VEILLETOOL_VERSION', '1.12.0');
  * Zone de contenu des pages du CERT-FR, posée par la migration vers la
  * 1.11.0 (le catalogue livré la porte aussi, en toutes lettres).
  */
-define('PLUGIN_VEILLETOOL_CERTFR_SELECTOR', '.publication-content, article.article');
+define('PLUGIN_VEILLETOOL_CERTFR_SELECTOR', 'article.article');
 
 /** Version minimale de GLPI supportée (incluse) */
 define('PLUGIN_VEILLETOOL_MIN_GLPI', '11.0.0');

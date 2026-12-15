@@ -28,6 +28,31 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 - Tous les flux existants passent en *Interne* : déclarer publics ceux qui
   le sont.
 
+## [1.11.2] - 2026-12-15
+
+### Modifié
+
+- **Pagination de l'Observatoire et des Favoris, comme dans GLPI** (#5).
+  Les flèches « ‹ 3 › » laissent la place au composant natif des listes de
+  GLPI : choix du nombre de lignes par page, « De 1 à 20 sur 148 lignes »,
+  première et dernière page, numéros de page autour de la page affichée.
+  Le nombre de lignes choisi est celui de l'utilisateur dans GLPI, partagé
+  avec les autres listes. Vue cartes et vue liste.
+
+## [1.11.1] - 2026-12-15
+
+### Corrigé
+
+- **Contenu complet : plus de plantage à la reprise d'une page** (#3).
+  Toute page récupérée avec succès levait « Cannot modify readonly property
+  FetchResult::$chain » : le bouton *Recharger le contenu* affichait une
+  erreur, et la collecte d'un flux dont l'option est active s'arrêtait.
+- **Sélecteur des flux du CERT-FR** (#3). `.publication-content` ne vise que
+  la section « Solutions », plus courte que le résumé du flux : la carte
+  gardait le résumé. Le sélecteur devient `article.article`, qui reprend
+  l'avis entier. La migration corrige les flux du CERT-FR qui portent encore
+  le sélecteur de la 1.11.0 ; un sélecteur modifié à la main est conservé.
+
 ## [1.11.0] - 2026-11-20
 
 ### Ajouté

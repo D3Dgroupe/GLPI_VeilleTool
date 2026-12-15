@@ -653,21 +653,11 @@ tr:hover > .veille-sort-cell .veille-sort-handle {
 /* --- Pagination des cartes -------------------------------------------- */
 
 /*
- * « ‹ 3 › », centré. Le rang est posé sur une largeur minimale pour que les
- * flèches ne se déplacent pas en passant de la page 9 à la page 10.
+ * Le composant natif de GLPI (#5) prend toute la largeur ; on le laisse
+ * respirer sous les cartes comme sous les listes du cœur.
  */
-.veille-pager {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .75rem;
-}
-
-.veille-pager-page {
-    min-width: 2.5rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
+.veille-pager .search-pager {
+    margin-bottom: 0 !important;
 }
 
 /*

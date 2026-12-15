@@ -67,7 +67,9 @@ final class FetchResult
      */
     public function finalUrl(): string
     {
-        return $this->chain === [] ? '' : (string) end($this->chain);
+        // end() déplacerait le pointeur interne du tableau : interdit sur une
+        // propriété en lecture seule (PHP lève une Error).
+        return $this->chain === [] ? '' : (string) $this->chain[array_key_last($this->chain)];
     }
 
     /**

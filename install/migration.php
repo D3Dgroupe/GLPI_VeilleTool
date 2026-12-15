@@ -102,6 +102,10 @@ function plugin_veilletool_doMigration(Migration $migration, string $from_versio
         plugin_veilletool_migrateTo1110($migration);
     }
 
+    if (version_compare($from_version, '1.11.1', '<')) {
+        plugin_veilletool_migrateTo1111();
+    }
+
     if (version_compare($from_version, '1.12.0', '<')) {
         plugin_veilletool_migrateTo1120($migration);
     }
@@ -794,6 +798,43 @@ function plugin_veilletool_migrateTo1110(Migration $migration)
                 'content_selector' => PLUGIN_VEILLETOOL_CERTFR_SELECTOR,
             ], ['id' => (int) $row['id']]);
         }
+    }
+}
+
+/**
+ * Vers la 1.11.1 : sélecteur des flux du CERT-FR corrigé.
+ *
+ * La 1.11.0 posait `.publication-content, article.article`. Sur les pages
+ * du CERT-FR, `.publication-content` n'entoure que la section « Solutions » :
+ * le texte repris, plus court que le résumé du flux, était écarté et la
+ * carte gardait le résumé. `article.article` couvre l'avis entier (risques,
+ * systèmes affectés, résumé, solutions, documentation).
+ *
+ * Seuls les flux du CERT-FR qui portent encore le sélecteur de la 1.11.0
+ * sont touchés : un sélecteur choisi par l'administrateur est respecté.
+ *
+ * @return void
+ */
+function plugin_veilletool_migrateTo1111()
+{
+    /** @var DBmysql $DB */
+    global $DB;
+
+    $sources = Source::getTable();
+
+    foreach ($DB->request(['SELECT' => ['id', 'url', 'content_selector'], 'FROM' => $sources]) as $row) {
+        $url = strtolower(trim((string) $row['url']));
+
+        if (
+            preg_match('#^https?://(www\.)?cert\.cyber\.gouv\.fr/#', $url) !== 1
+            || trim((string) $row['content_selector']) !== '.publication-content, article.article'
+        ) {
+            continue;
+        }
+
+        $DB->update($sources, [
+            'content_selector' => PLUGIN_VEILLETOOL_CERTFR_SELECTOR,
+        ], ['id' => (int) $row['id']]);
     }
 }
 
