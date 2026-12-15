@@ -65,6 +65,9 @@ final class ArticleDecorator
         $favorite_ids   = array_flip(Favorite::getFavoriteArticleIds($ids));
         $comment_counts = Comment::countForArticles($ids);
         $technologies   = Article_Technology::getForArticles($ids);
+
+        // Pastilles d'autres plugins (AIHub…) : un seul appel pour le lot.
+        $badges         = CardBadges::collect($ids, $users_id);
         $origins        = Article::getOrigins();
 
         // Les noms de flux sont résolus en une requête pour tout le lot :
@@ -100,6 +103,7 @@ final class ArticleDecorator
             // Elles précèdent la question posée à l'IA, qui s'en sert pour
             // choisir ses colonnes.
             $row['technologies'] = $technologies[$id] ?? [];
+            $row['badges']       = $badges[$id] ?? [];
             $row['is_followed']  = false;
             foreach ($row['technologies'] as $technology) {
                 if (

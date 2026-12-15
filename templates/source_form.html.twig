@@ -54,6 +54,16 @@
         'helper': __('Facultatif. Sélecteur de la zone à reprendre : un élément (article), une classe (.publication-content), un identifiant (#contenu), imbriqués (main .corps) ou en variantes séparées par des virgules. Vide, ou sans résultat, la zone est cherchée dans les éléments article, puis main.', 'veilletool')
     }) }}
 
+    {{ fields.dropdownArrayField(
+        'classification',
+        item.fields['classification'],
+        classifications,
+        __('Classification des données', 'veilletool'),
+        {
+            'helper': __('Publique : le contenu de ce flux est publié librement (bulletins d\'éditeurs, CERT-FR…) et peut être confié à un service extérieur. Interne : il ne sort pas de l\'entreprise. Dans le doute, laisser Interne.', 'veilletool')
+        }
+    ) }}
+
     {{ fields.numberField('interest', item.fields['interest'], __('Intérêt de la source (0 à 100)', 'veilletool'), {
         'min': 0,
         'max': 100,

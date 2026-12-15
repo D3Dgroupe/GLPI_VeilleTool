@@ -106,6 +106,10 @@ function plugin_veilletool_doMigration(Migration $migration, string $from_versio
         plugin_veilletool_migrateTo1111();
     }
 
+    if (version_compare($from_version, '1.12.0', '<')) {
+        plugin_veilletool_migrateTo1120($migration);
+    }
+
     // L'index de tri de l'observatoire, introduit en 1.9.1.
     // Sans garde de version, volontairement : l'étape compare l'index en
     // place au calcul du score, et n'agit que s'ils divergent.
@@ -832,6 +836,27 @@ function plugin_veilletool_migrateTo1111()
             'content_selector' => PLUGIN_VEILLETOOL_CERTFR_SELECTOR,
         ], ['id' => (int) $row['id']]);
     }
+}
+
+/**
+ * Vers la 1.12.0 : classification des sources (publique ou interne).
+ *
+ * Toutes les sources existantes deviennent internes : c'est à un
+ * administrateur de déclarer publiques celles qui le sont, rien ne sort de
+ * l'entreprise sans qu'il l'ait décidé.
+ *
+ * @param Migration $migration
+ *
+ * @return void
+ */
+function plugin_veilletool_migrateTo1120(Migration $migration)
+{
+    $sources = Source::getTable();
+
+    $migration->addField($sources, 'classification', "varchar(20) NOT NULL DEFAULT 'interne'", [
+        'after' => 'content_selector',
+    ]);
+    $migration->migrationOneTable($sources);
 }
 
 /**
