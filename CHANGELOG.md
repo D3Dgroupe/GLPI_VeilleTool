@@ -7,6 +7,20 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.11.1] - 2026-12-15
+
+### Corrigé
+
+- **Contenu complet : plus de plantage à la reprise d'une page** (#3).
+  Toute page récupérée avec succès levait « Cannot modify readonly property
+  FetchResult::$chain » : le bouton *Recharger le contenu* affichait une
+  erreur, et la collecte d'un flux dont l'option est active s'arrêtait.
+- **Sélecteur des flux du CERT-FR** (#3). `.publication-content` ne vise que
+  la section « Solutions », plus courte que le résumé du flux : la carte
+  gardait le résumé. Le sélecteur devient `article.article`, qui reprend
+  l'avis entier. La migration corrige les flux du CERT-FR qui portent encore
+  le sélecteur de la 1.11.0 ; un sélecteur modifié à la main est conservé.
+
 ## [1.11.0] - 2026-11-20
 
 ### Ajouté
