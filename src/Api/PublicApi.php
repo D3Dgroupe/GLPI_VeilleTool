@@ -59,7 +59,7 @@ final class PublicApi implements PublicApiV1
         foreach (
             $DB->request([
                 'SELECT' => ['id', 'name', 'url', 'origin', 'plugin_veilletool_sources_id',
-                    'date_published', 'date_mod'],
+                    'date_published', 'date_mod', 'date_content_fetched'],
                 'FROM'   => Article::getTable(),
                 'WHERE'  => $where,
                 'ORDER'  => ['id ASC'],
@@ -80,6 +80,7 @@ final class PublicApi implements PublicApiV1
             'source_classification' => self::classify($row, $classifications),
             'date_published'        => $row['date_published'] !== null ? (string) $row['date_published'] : null,
             'date_mod'              => $row['date_mod'] !== null ? (string) $row['date_mod'] : null,
+            'content_complete'      => $row['date_content_fetched'] !== null,
         ], $rows);
     }
 
