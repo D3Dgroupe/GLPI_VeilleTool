@@ -44,6 +44,12 @@ final class SourceCron
             ];
         }
 
+        if ($name === Source::CRON_RECHECK) {
+            return [
+                'description' => __('Relecture quotidienne des avis récents, pour repérer leurs modifications', 'veilletool'),
+            ];
+        }
+
         return [];
     }
 

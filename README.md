@@ -9,7 +9,7 @@ L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 * Clé technique du plugin : `veilletool`
 * Auteur : Kevin D3D
-* Version : 1.11.0
+* Version : 1.13.0
 * Compatibilité : GLPI >= 11.0.0 et < 12.0.0, PHP >= 8.2
 
 ---
@@ -39,7 +39,7 @@ L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
    session : sans reconnexion, le nouvel onglet « Veille » n'apparaît pas.
 
 L'installation crée les quatre thèmes livrés (Cybersécurité, Infrastructure,
-Technologie D3D, Innovation), les deux tâches automatiques, les réglages du
+Technologie D3D, Innovation), les trois tâches automatiques, les réglages du
 score d'intérêt, et attribue tous les droits du plugin au profil avec lequel
 l'installation a été réalisée.
 
@@ -446,6 +446,9 @@ la zone de contenu à la place du résumé.
   suivantes. Le contenu reste purifié à l'enregistrement et à l'affichage.
 - Sur la fiche d'une carte importée, **Recharger le contenu** reprend la page
   à la demande - pour les cartes collectées avant que l'option soit posée.
+- Chaque jour à partir de 6 h, la tâche `RecheckContent` relit la page des
+  cartes publiées depuis moins de **30 jours** et met à jour celles dont le
+  texte a changé. Une version deux fois plus courte est ignorée.
 
 ### Quand un flux ne se collecte pas
 
@@ -496,15 +499,19 @@ utilisateur consulte GLPI pour que la collecte ait lieu.
 > c'est le symptôme d'une tâche en mode CLI sur une installation qui n'a pas de
 > cron système.
 
+> Pour une heure fixe le matin, il faut un **cron système** et les tâches en
+> mode « CLI » : en mode « GLPI », elles attendent qu'un utilisateur navigue.
+
 Le bouton **Collecter maintenant** de l'onglet « Flux RSS / ATOM » déclenche la
 même collecte immédiatement. L'icône de rafraîchissement d'une ligne ne
 collecte que le flux concerné.
 
-#### Les deux tâches automatiques
+#### Les trois tâches automatiques
 
 | Tâche | Itemtype | Rôle |
 |---|---|---|
 | `CollectFeeds` | `GlpiPlugin\Veilletool\Source` | Collecte tous les flux actifs |
+| `RecheckContent` | `GlpiPlugin\Veilletool\Source` | Relit chaque jour les avis récents pour repérer leurs modifications |
 | `ReindexTechnologies` | `GlpiPlugin\Veilletool\Article_Technology` | Vide par lots la file de reclassement technologique |
 
 #### Une transaction par entrée

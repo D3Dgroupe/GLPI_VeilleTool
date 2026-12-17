@@ -241,6 +241,8 @@ function plugin_veilletool_createSchema()
     // `date_content_fetched` date la reprise du contenu complet depuis la
     // page de l'article : une carte qui la porte n'est plus écrasée par le
     // résumé du flux.
+    // `date_content_checked` date sa dernière relecture, qu'elle ait ou non
+    // trouvé un changement.
     //
     // `content_hash` retient l'empreinte du contenu **brut**, avant
     // purification : elle permet à une collecte de reconnaître une entrée
@@ -272,6 +274,7 @@ function plugin_veilletool_createSchema()
             `content`                         longtext,
             `content_hash`                    varchar(40) NOT NULL DEFAULT '',
             `date_content_fetched`            timestamp NULL DEFAULT NULL,
+            `date_content_checked`            timestamp NULL DEFAULT NULL,
             `url`                             text,
             `guid`                            varchar(191) NOT NULL DEFAULT '',
             `author`                          varchar(255) DEFAULT NULL,
@@ -544,6 +547,20 @@ function plugin_veilletool_registerCronTasks()
         HOUR_TIMESTAMP,
         [
             'comment'       => 'Collecte automatique des flux RSS / Atom de la veille technologique',
+            'state'         => CronTask::STATE_WAITING,
+            'allowmode'     => CronTask::MODE_INTERNAL | CronTask::MODE_EXTERNAL,
+            'logs_lifetime' => 30,
+        ]
+    );
+
+    // La tâche passe souvent mais ne fait rien tant que l'heure n'est pas
+    // venue, ni une fois toutes les pages du jour relues.
+    CronTask::register(
+        Source::class,
+        Source::CRON_RECHECK,
+        10 * MINUTE_TIMESTAMP,
+        [
+            'comment'       => 'Relecture quotidienne des avis récents, à partir de 6 h',
             'state'         => CronTask::STATE_WAITING,
             'allowmode'     => CronTask::MODE_INTERNAL | CronTask::MODE_EXTERNAL,
             'logs_lifetime' => 30,
