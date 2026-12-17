@@ -30,7 +30,7 @@ namespace GlpiPlugin\Veilletool\Api;
  */
 interface PublicApiV1
 {
-    public const VERSION = '1.0';
+    public const VERSION = '1.1';
 
     /** Nombre maximal de cartes par appel de {@see listArticles()}. */
     public const MAX_LIMIT = 500;
@@ -47,7 +47,9 @@ interface PublicApiV1
      *
      * @return array<int, array{id:int, title:string, url:string, origin:string,
      *     source_id:int, source_classification:string, date_published:?string,
-     *     date_mod:?string}>
+     *     date_mod:?string, content_complete:bool}> `content_complete`
+     *     (depuis 1.1) : le texte a été repris de la page de l'article, et
+     *     n'est plus le seul résumé du flux
      */
     public function listArticles(?\DateTimeInterface $since, int $afterId, int $limit): array;
 

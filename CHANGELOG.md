@@ -19,6 +19,8 @@ versionnage [SemVer](https://semver.org/lang/fr/).
   un avis complété par l'éditeur gardait son premier texte.
   Une version deux fois plus courte que le texte en place est ignorée (page
   d'erreur ou mal reconnue).
+- `PublicApiV1` 1.1 : `listArticles()` indique si le texte complet a été
+  repris de la page (`content_complete`).
 
 ## [1.12.0] - 2026-12-03
 
