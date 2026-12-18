@@ -7,6 +7,20 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.14.0] - 2026-12-18
+
+### Ajouté
+
+- **Titre d'affichage proposé par un plugin** : le hook `veilletool_card_badges`
+  (contrat 1.1, `CardBadges::API_VERSION`) accepte un champ facultatif
+  `display_title`. S'il est fourni, la carte de l'Observatoire (vue cartes et
+  vue liste) l'affiche **à la place** du titre d'origine ; le titre d'origine
+  reste en bulle d'aide au survol et sur une ligne à part, « Titre d'origine :
+  … », à la fin du résumé. Il n'est jamais modifié en base : seul l'affichage
+  change. Sans plugin, sans analyse ou sans titre proposé, rien ne change.
+  Valeur filtrée comme les autres champs (une ligne, sans caractère de
+  contrôle, 160 caractères au plus, échappée par Twig).
+
 ## [1.13.0] - 2026-12-17
 
 ### Ajouté

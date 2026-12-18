@@ -48,7 +48,8 @@
 
                             <h3 class="card-title mb-1">
                                 <a class="stretched-link text-reset" target="_blank" rel="noopener"
-                                   href="{{ form_url }}?id={{ card.id }}">{{ card.name }}</a>
+                                   href="{{ form_url }}?id={{ card.id }}"
+                                   {% if card.display_title %}title="{{ card.name }}"{% endif %}>{{ card.display_title ?: card.name }}</a>
                             </h3>
 
                             <div class="text-secondary small mb-2">
@@ -64,6 +65,10 @@
                              #}
                             {% if card.excerpt is not empty %}
                                 <p class="text-secondary veille-card-excerpt mb-2">{{ card.excerpt }}</p>
+                            {% endif %}
+                            {# Titre proposé par un plugin : le titre d'origine reste lisible. #}
+                            {% if card.display_title %}
+                                <p class="text-secondary small mb-2 veille-original-title">{{ __('Titre d\'origine : %s', 'veilletool')|format(card.name) }}</p>
                             {% endif %}
 
                             {#
