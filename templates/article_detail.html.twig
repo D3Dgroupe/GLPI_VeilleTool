@@ -69,6 +69,9 @@
                 </div>
             {% endif %}
 
+            {# Bloc d'un autre plugin (1.15.0), rien sans lui. #}
+            {{ include('@veilletool/parts/card_detail.html.twig', {'detail': plugin_detail}, with_context = false) }}
+
             {# ------------------------------------------------------------ #}
             {# Analyse : score d'intérêt et technologies reconnues            #}
             {#                                                                #}
@@ -206,6 +209,10 @@
                 </div>
             </div>
 
+            {# Avec un bloc de plugin, l'article d'origine est replié à la fin. #}
+            {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
+            <details class="veille-original-article" {{ fold_article ? '' : 'open' }}>
+            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Article d\'origine', 'veilletool') }}</summary>
             <div class="veille-content">
                 {# Les liens du contenu ouvrent un nouvel onglet : ils
                    renvoient hors de GLPI, et on ne doit pas perdre la carte
@@ -218,6 +225,7 @@
                     <p class="text-secondary">{{ __('Aucun contenu détaillé n\'a été fourni.', 'veilletool') }}</p>
                 {% endif %}
             </div>
+            </details>
         </div>
 
         <div class="card-footer d-flex flex-wrap align-items-center gap-2">

@@ -9,7 +9,7 @@ L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 * Clé technique du plugin : `veilletool`
 * Auteur : Kevin D3D
-* Version : 1.14.0
+* Version : 1.15.0
 * Compatibilité : GLPI >= 11.0.0 et < 12.0.0, PHP >= 8.2
 
 ---
@@ -1258,6 +1258,17 @@ et les cartes s'affichent normalement.
 pour une carte l'emporte. Le titre d'origine reste en bulle d'aide et sur une
 ligne « Titre d'origine : … » ; il n'est jamais modifié en base. Une ligne,
 sans caractère de contrôle, 160 caractères au plus.
+
+### Bloc dans le détail d'une carte : hook `veilletool_card_detail`
+
+Un plugin peut poser un bloc dans le détail d'une carte (contrat 1.0,
+`CardDetail::API_VERSION`), un appel par page : titre, pastille (`label`,
+`level`), sections (`title`, `text`, `items`, `table` avec liens internes) et
+boutons (`label`, `url` interne, `method` get ou post, `fields`, `style`), ou un
+`notice` (message orange, l'article reste déplié). Avec des sections,
+l'article d'origine est replié à la fin, sous « Article d'origine ». Le format
+complet est décrit dans `src/Cards/CardDetail.php`. Le plugin applique lui-même
+les droits du lecteur ; tout ce qui revient est filtré et échappé.
 
 ## Structure du plugin
 
