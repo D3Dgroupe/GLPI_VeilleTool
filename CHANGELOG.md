@@ -7,6 +7,21 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.15.0] - 2026-12-18
+
+### Ajouté
+
+- **Bloc d'un plugin dans le détail d'une carte** : nouveau hook
+  `veilletool_card_detail` (contrat 1.0, `CardDetail::API_VERSION`), un appel
+  par page de détail. Un plugin peut y poser un bloc : titre, pastille,
+  sections (texte, liste, tableau) et boutons (lien ou formulaire POST avec
+  le jeton CSRF de GLPI), ou un message d'avertissement orange. Tout est
+  filtré (textes et listes bornés, liens limités aux pages de GLPI, styles et
+  méthodes dans des listes fermées) et échappé par Twig.
+- Quand le bloc a des sections, l'**article d'origine** est replié à la fin
+  (« Article d'origine ») ; avec un message d'avertissement, ou sans bloc, il
+  reste déplié. Sans plugin, rien ne change.
+
 ## [1.14.0] - 2026-12-18
 
 ### Ajouté

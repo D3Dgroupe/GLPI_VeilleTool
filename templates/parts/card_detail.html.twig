@@ -1,0 +1,76 @@
+{#
+ # Bloc posé par un autre plugin (AIHub…) via le hook « veilletool_card_detail ».
+ # Valeurs déjà filtrées par CardDetail ; tout texte est échappé ici. Rien sans bloc.
+ #}
+{% macro actions(detail) %}
+    {% if detail.actions is not empty %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for action in detail.actions %}
+                {% if action.method == 'post' %}
+                    <form method="post" action="{{ path(action.url) }}" class="d-inline">
+                        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                        {% for name, value in action.fields %}
+                            <input type="hidden" name="{{ name }}" value="{{ value }}">
+                        {% endfor %}
+                        <button type="submit" class="btn btn-sm btn-{{ action.style }}">{{ action.label }}</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-sm btn-outline-{{ action.style }}"
+                       href="{{ path(action.url) }}{% if action.fields is not empty %}{{ '?' in action.url ? '&' : '?' }}{{ action.fields|url_encode }}{% endif %}">{{ action.label }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% if detail is not empty %}
+    {% if detail.notice %}
+        <div class="alert alert-warning veille-plugin-notice mb-3">
+            <div class="d-flex align-items-start">
+                <i class="ti ti-alert-triangle me-2 mt-1"></i>
+                <div>
+                    {% if detail.title %}<div class="fw-bold">{{ detail.title }}</div>{% endif %}
+                    <div>{{ detail.notice }}</div>
+                    {{ _self.actions(detail) }}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card card-sm mb-3 veille-plugin-detail">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-sparkles me-2"></i>{{ detail.title }}</h3>
+                {% if detail.label %}
+                    <div class="card-actions">
+                        <span class="veille-ext-badge" data-veille-level="{{ detail.level }}">{{ detail.label }}</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% for section in detail.sections %}
+                    <div class="mb-3">
+                        {% if section.title %}<h4 class="mb-1">{{ section.title }}</h4>{% endif %}
+                        {% if section.text %}<p class="mb-1" style="white-space: pre-line">{{ section.text }}</p>{% endif %}
+                        {% if section.items is not empty %}
+                            <ul class="mb-1">{% for item in section.items %}<li>{{ item }}</li>{% endfor %}</ul>
+                        {% endif %}
+                        {% if section.table %}
+                            <div class="table-responsive">
+                                <table class="table table-sm card-table mb-1">
+                                    {% if section.table.headers is not empty %}
+                                        <thead><tr>{% for h in section.table.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+                                    {% endif %}
+                                    <tbody>
+                                        {% for row in section.table.rows %}
+                                            <tr>{% for cell in row %}<td>{% if cell.url %}<a href="{{ path(cell.url) }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                {{ _self.actions(detail) }}
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
