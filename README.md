@@ -9,7 +9,7 @@ L'historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 * Clé technique du plugin : `veilletool`
 * Auteur : Kevin D3D
-* Version : 1.13.0
+* Version : 1.14.0
 * Compatibilité : GLPI >= 11.0.0 et < 12.0.0, PHP >= 8.2
 
 ---
@@ -1240,6 +1240,9 @@ function monplugin_badges(array $param): array
     $param['badges'][$article_id][] = [
         'label' => 'Pertinente', 'level' => 'pertinente',
         'score' => 72, 'assets' => 3, 'summary' => '…', 'url' => '/plugins/…',
+        // Contrat 1.1 (VeilleTool 1.14.0), facultatif : titre affiché à la place
+        // du titre d'origine sur la carte (vues cartes et liste).
+        'display_title' => 'Éditeur Produit — type de problème — gravité',
     ];
     return $param;
 }
@@ -1250,6 +1253,11 @@ liste fermée (`critique`, `pertinente`, `a_surveiller`, `non_pertinente`,
 `indeterminee`, `en_cours`, `erreur`), textes bornés et échappés, liens limités
 aux pages de GLPI. Si le hook échoue, l'erreur va dans `files/_log/veilletool.log`
 et les cartes s'affichent normalement.
+
+`display_title` (contrat 1.1, `CardBadges::API_VERSION`) : le premier fourni
+pour une carte l'emporte. Le titre d'origine reste en bulle d'aide et sur une
+ligne « Titre d'origine : … » ; il n'est jamais modifié en base. Une ligne,
+sans caractère de contrôle, 160 caractères au plus.
 
 ## Structure du plugin
 
