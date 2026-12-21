@@ -32,6 +32,7 @@ use Toolbox;
  *               'text'  => '…',                           // paragraphe, facultatif
  *               'items' => ['…'],                         // liste à puces, facultatif
  *               'table' => ['headers' => ['…'], 'rows' => [[['text' => '…', 'url' => '/front/…']]]],
+ *               'collapsed' => true,                     // 1.1 : section repliée (flèche), facultatif
  *           ]],
  *           'actions'  => [[                             // boutons
  *               'label' => 'Valider', 'url' => '/plugins/…', 'method' => 'post',
@@ -53,8 +54,8 @@ final class CardDetail
 {
     public const HOOK = 'veilletool_card_detail';
 
-    /** Version du contrat du hook. */
-    public const API_VERSION = '1.0';
+    /** Version du contrat du hook. 1.1 : champ facultatif `collapsed` d'une section. */
+    public const API_VERSION = '1.1';
 
     public const STYLES = ['primary', 'secondary', 'success', 'warning', 'danger'];
 
@@ -111,6 +112,7 @@ final class CardDetail
                 'text'  => self::text($section['text'] ?? null, 2000, true),
                 'items' => [],
                 'table' => null,
+                'collapsed' => ($section['collapsed'] ?? false) === true && self::text($section['title'] ?? null, 80) !== '',
             ];
             foreach (array_slice(self::listOf($section['items'] ?? null), 0, self::MAX_ITEMS) as $item) {
                 $item = self::text($item, 300);

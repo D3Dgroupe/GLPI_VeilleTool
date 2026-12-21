@@ -1261,9 +1261,9 @@ sans caractère de contrôle, 160 caractères au plus.
 
 ### Bloc dans le détail d'une carte : hook `veilletool_card_detail`
 
-Un plugin peut poser un bloc dans le détail d'une carte (contrat 1.0,
+Un plugin peut poser un bloc dans le détail d'une carte (contrat 1.1,
 `CardDetail::API_VERSION`), un appel par page : titre, pastille (`label`,
-`level`), sections (`title`, `text`, `items`, `table` avec liens internes) et
+`level`), sections (`title`, `text`, `items`, `table` avec liens internes, `collapsed` pour une section repliée) et
 boutons (`label`, `url` interne, `method` get ou post, `fields`, `style`), ou un
 `notice` (message orange, l'article reste déplié). Avec des sections,
 l'article d'origine est replié à la fin, sous « Article d'origine ». Le format

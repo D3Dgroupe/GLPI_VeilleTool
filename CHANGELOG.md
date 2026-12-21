@@ -19,6 +19,9 @@ versionnage [SemVer](https://semver.org/lang/fr/).
   entiers. Si le filtre ne répond pas, la liste est vide avec un message
   orange, jamais toute la veille sous l'étiquette du filtre. Sans plugin, la
   liste « Afficher » n'apparaît pas.
+- **Section repliable dans le bloc d'un plugin** : le hook `veilletool_card_detail`
+  (contrat 1.1) accepte `collapsed` sur une section titrée ; elle s'ouvre avec
+  une flèche, comme « Article d'origine » (AIHub : « Approfondir »).
 - **Période glissante** : liste « Période » (7 derniers jours, 30 derniers
   jours, toute la veille). Une date saisie la remplace. Les filtres enregistrés
   et « Tout marquer comme lu » la reprennent.
