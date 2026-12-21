@@ -31,7 +31,8 @@ use Toolbox;
  *               'title' => 'Résumé',
  *               'text'  => '…',                           // paragraphe, facultatif
  *               'items' => ['…'],                         // liste à puces, facultatif
- *               'table' => ['headers' => ['…'], 'rows' => [[['text' => '…', 'url' => '/front/…']]]],
+ *               'table' => ['headers' => ['…'], 'rows' => [[['text' => '…', 'url' => '/front/…',
+ *                   'chips' => [['text' => '24H2', 'tone' => 'danger']]]]]],   // 1.1 : pastilles colorées, facultatif
  *               'collapsed' => true,                     // 1.1 : section repliée (flèche), facultatif
  *           ]],
  *           'actions'  => [[                             // boutons
@@ -54,7 +55,7 @@ final class CardDetail
 {
     public const HOOK = 'veilletool_card_detail';
 
-    /** Version du contrat du hook. 1.1 : champ facultatif `collapsed` d'une section. */
+    /** Version du contrat du hook. 1.1 : `collapsed` d'une section, `chips` (pastilles colorées) d'une cellule. */
     public const API_VERSION = '1.1';
 
     public const STYLES = ['primary', 'secondary', 'success', 'warning', 'danger'];
@@ -65,6 +66,10 @@ final class CardDetail
     private const MAX_ROWS     = 200;
     private const MAX_ACTIONS  = 6;
     private const MAX_FIELDS   = 10;
+    private const MAX_CHIPS    = 20;
+
+    /** Couleurs des pastilles d'une cellule (1.1) : rouge, orange, vert, gris. */
+    public const TONES = ['danger', 'warning', 'success', 'secondary'];
 
     /**
      * @return array<string, mixed>|null bloc filtré, ou null sans bloc
@@ -190,8 +195,8 @@ final class CardDetail
             $cells = [];
             foreach (array_slice(array_values($row), 0, self::MAX_COLUMNS) as $cell) {
                 $cells[] = is_array($cell)
-                    ? ['text' => self::text($cell['text'] ?? null, 200), 'url' => self::internalUrl($cell['url'] ?? null)]
-                    : ['text' => self::text($cell, 200), 'url' => ''];
+                    ? ['text' => self::text($cell['text'] ?? null, 200), 'url' => self::internalUrl($cell['url'] ?? null), 'chips' => self::chips($cell['chips'] ?? null)]
+                    : ['text' => self::text($cell, 200), 'url' => '', 'chips' => []];
             }
             if ($cells !== []) {
                 $rows[] = $cells;
@@ -199,6 +204,25 @@ final class CardDetail
         }
 
         return $rows === [] ? null : ['headers' => $headers, 'rows' => $rows];
+    }
+
+    /**
+     * Pastilles colorées d'une cellule (1.1) : texte court et couleur prise dans TONES.
+     *
+     * @return list<array{text:string, tone:string}>
+     */
+    private static function chips(mixed $chips): array
+    {
+        $clean = [];
+        foreach (array_slice(self::listOf($chips), 0, self::MAX_CHIPS) as $chip) {
+            $text = is_array($chip) ? self::text($chip['text'] ?? null, 160) : '';
+            if ($text !== '') {
+                $tone = is_string($chip['tone'] ?? null) && in_array($chip['tone'], self::TONES, true) ? $chip['tone'] : 'secondary';
+                $clean[] = ['text' => $text, 'tone' => $tone];
+            }
+        }
+
+        return $clean;
     }
 
     /** @return list<mixed> */

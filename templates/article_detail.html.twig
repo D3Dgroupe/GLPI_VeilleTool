@@ -81,6 +81,10 @@
             {# le détail du calcul et la confiance des rapprochements ont      #}
             {# leur place.                                                     #}
             {# ------------------------------------------------------------ #}
+            {# Avec un bloc de plugin, ce classement (utile pour trier la liste) est replié, comme l'article d'origine. #}
+            {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
+            <details class="veille-ranking mb-3" {{ fold_article ? '' : 'open' }}>
+            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Classement dans la veille (score d\'intérêt, technologies reconnues)', 'veilletool') }}</summary>
             <div class="row g-3 mb-3">
                 <div class="col-12 col-lg-6">
                     <div class="card card-sm h-100">
@@ -210,9 +214,9 @@
                     </div>
                 </div>
             </div>
+            </details>
 
             {# Avec un bloc de plugin, l'article d'origine est replié à la fin. #}
-            {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
             <details class="veille-original-article" {{ fold_article ? '' : 'open' }}>
             <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Article d\'origine', 'veilletool') }}</summary>
             <div class="veille-content">

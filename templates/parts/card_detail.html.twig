@@ -36,7 +36,7 @@
                 {% endif %}
                 <tbody>
                     {% for row in section.table.rows %}
-                        <tr>{% for cell in row %}<td>{% if cell.url %}<a href="{{ path(cell.url) }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}</tr>
+                        <tr>{% for cell in row %}<td>{% if cell.url %}<a href="{{ path(cell.url) }}">{{ cell.text }}</a>{% else %}{{ cell.text }}{% endif %}{% for chip in cell.chips %}<span class="badge bg-{{ chip.tone }}-lt text-wrap text-start me-1 mb-1 veille-chip" data-tone="{{ chip.tone }}">{{ chip.text }}</span>{% endfor %}</td>{% endfor %}</tr>
                     {% endfor %}
                 </tbody>
             </table>

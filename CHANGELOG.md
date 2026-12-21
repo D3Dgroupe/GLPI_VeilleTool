@@ -22,6 +22,10 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 - **Section repliable dans le bloc d'un plugin** : le hook `veilletool_card_detail`
   (contrat 1.1) accepte `collapsed` sur une section titrée ; elle s'ouvre avec
   une flèche, comme « Article d'origine » (AIHub : « Approfondir »).
+- **Pastilles colorées dans un tableau du bloc d'un plugin** : une cellule peut
+  porter `chips` (texte + couleur parmi rouge, orange, vert, gris ; contrat 1.1).
+  AssetGuard s'en sert pour montrer en rouge les versions touchées présentes
+  chez nous.
 - **Période glissante** : liste « Période » (7 derniers jours, 30 derniers
   jours, toute la veille). Une date saisie la remplace. Les filtres enregistrés
   et « Tout marquer comme lu » la reprennent.
@@ -34,6 +38,9 @@ versionnage [SemVer](https://semver.org/lang/fr/).
   la carte l'affiche aussi (avant : titre d'origine). La ligne « Titre
   d'origine : … » sous le titre de la liste est retirée ; le titre d'origine
   est en tête de « Article d'origine ».
+- **Score d'intérêt et technologies reconnues** : avec le bloc d'un plugin,
+  ils sont repliés sous « Classement dans la veille », comme l'article
+  d'origine (ils servent surtout à trier la liste). Sans plugin, rien ne change.
 
 ## [1.15.0] - 2026-12-18
 
