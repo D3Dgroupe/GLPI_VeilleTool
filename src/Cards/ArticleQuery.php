@@ -255,6 +255,37 @@ final class ArticleQuery
         return $timestamp === false ? '' : date('Y-m-d', $timestamp);
     }
 
+    /** Période par défaut de l'observatoire (hors favoris). */
+    public const DEFAULT_PERIOD = '7';
+
+    /**
+     * Périodes glissantes proposées : valeur => libellé.
+     *
+     * @return array<string, string>
+     */
+    public static function getPeriods(): array
+    {
+        return [
+            '7'   => __('7 derniers jours', 'veilletool'),
+            '30'  => __('30 derniers jours', 'veilletool'),
+            'all' => __('Toute la veille', 'veilletool'),
+        ];
+    }
+
+    /** Période reconnue, ou `$default` si la valeur est absente ou inconnue. */
+    public static function normalizePeriod(?string $value, string $default = self::DEFAULT_PERIOD): string
+    {
+        return $value !== null && isset(self::getPeriods()[$value]) ? $value : $default;
+    }
+
+    /** Premier jour d'une période glissante (Y-m-d), ou chaîne vide pour « toute la veille ». */
+    public static function periodStart(string $period): string
+    {
+        return ctype_digit($period) && isset(self::getPeriods()[$period])
+            ? date('Y-m-d', strtotime('-' . (int) $period . ' days'))
+            : '';
+    }
+
     /**
      * Découpe une saisie en mots exploitables par l'index plein texte.
      *
@@ -370,6 +401,24 @@ final class ArticleQuery
             $criteria['WHERE'][] = [
                 $table . '.date_published' => ['<=', $date_to . ' 23:59:59'],
             ];
+        }
+
+        // Période glissante (« 7 derniers jours ») : seulement quand aucune
+        // date n'est saisie, les dates saisies l'emportent.
+        $period_from = self::periodStart((string) ($filters['period'] ?? ''));
+        if ($date_from === '' && $date_to === '' && $period_from !== '') {
+            $criteria['WHERE'][] = [
+                $table . '.date_published' => ['>=', $period_from . ' 00:00:00'],
+            ];
+        }
+
+        // Filtre proposé par un autre plugin ({@see ListFilters}) : la liste
+        // des cartes retenues est déjà calculée, une liste vide ne ramène rien.
+        if (isset($filters['article_ids']) && is_array($filters['article_ids'])) {
+            $ids = array_values(array_filter(array_map('intval', $filters['article_ids']), static fn (int $id): bool => $id > 0));
+            $criteria['WHERE'][] = $ids === []
+                ? new QueryExpression('0')
+                : [$table . '.id' => $ids];
         }
 
         // Filtre technologique : la classification étant matérialisée, une

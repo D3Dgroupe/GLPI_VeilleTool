@@ -1270,6 +1270,24 @@ l'article d'origine est replié à la fin, sous « Article d'origine ». Le form
 complet est décrit dans `src/Cards/CardDetail.php`. Le plugin applique lui-même
 les droits du lecteur ; tout ce qui revient est filtré et échappé.
 
+### Filtre de la liste proposé par un plugin : hook `veilletool_list_filters`
+
+Un plugin peut proposer un choix dans la liste « Afficher » de l'observatoire
+(contrat 1.0, `ListFilters::API_VERSION`), par exemple « Touchent notre parc ».
+Un appel par page de liste, avec `users_id` et `active` (clé choisie, ou vide).
+Le plugin ajoute dans `filters` : `key` (`[a-z0-9_.:-]`, 40 caractères au plus),
+`label`, `title` (facultatif) et, pour le filtre choisi seulement,
+`article_ids` (cartes retenues). Le plugin applique lui-même les droits du
+lecteur. Si le filtre choisi ne répond pas, la liste est vide et un message le
+dit : on ne montre jamais toute la veille sous l'étiquette d'un filtre. Le
+format complet est décrit dans `src/Cards/ListFilters.php`.
+
+### Période par défaut
+
+L'observatoire s'ouvre sur les **7 derniers jours** (liste « Période » : 7 jours,
+30 jours, toute la veille). Les favoris s'ouvrent sur toute la veille. Une date
+saisie (« Publiées après / avant le ») remplace la période.
+
 ## Structure du plugin
 
 ```
@@ -1303,7 +1321,8 @@ veilletool/
 │   │   ├── SourcePurge.php       Suppression de flux, cartes comprises
 │   │   └── SourceCron.php        Relevé automatique et budget de temps
 │   ├── Cards/                    Tout ce qu'on fait d'un lot de cartes
-│   │   ├── ArticleQuery.php      Filtres, tri, pagination, comptage
+│   │   ├── ArticleQuery.php      Filtres, tri, pagination, comptage, période
+│   │   ├── ListFilters.php       Filtres de la liste proposés par un plugin
 │   │   ├── ArticleDecorator.php  Thèmes, lecture, favoris, score, aperçu
 │   │   └── ArticlePurge.php      Suppression par critères ou par flux
 │   ├── Taxonomy/                 Tout ce qui touche aux thèmes

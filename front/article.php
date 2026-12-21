@@ -13,6 +13,7 @@ use Glpi\Application\View\TemplateRenderer;
 use Glpi\Kernel\Kernel;
 use GlpiPlugin\Veilletool\Article;
 use GlpiPlugin\Veilletool\Cards\ArticleQuery;
+use GlpiPlugin\Veilletool\Cards\ListFilters;
 use GlpiPlugin\Veilletool\Category;
 use GlpiPlugin\Veilletool\FilterPreset;
 use GlpiPlugin\Veilletool\FollowedTechnology;
@@ -36,6 +37,9 @@ Session::checkRight(Article::$rightname, READ);
 $users_id       = (int) Session::getLoginUserID();
 $favorites_only = (int) ($_REQUEST['favorites'] ?? 0) === 1;
 
+// L'observatoire s'ouvre sur les 7 derniers jours ; les favoris, sur tout.
+$period_default = $favorites_only ? 'all' : ArticleQuery::DEFAULT_PERIOD;
+
 // --------------------------------------------------------------------------
 // Actions (marquage lu / non lu de masse)
 // --------------------------------------------------------------------------
@@ -50,12 +54,22 @@ if (isset($_POST['mark_all_read'])) {
         'date_from'      => (string) ($_POST['from'] ?? ''),
         'date_to'        => (string) ($_POST['to'] ?? ''),
         'followed_only'  => (int) ($_POST['followed'] ?? 0) === 1,
+        'period'         => ArticleQuery::normalizePeriod(
+            isset($_POST['period']) ? (string) $_POST['period'] : null,
+            $period_default
+        ),
         'favorites_only' => $favorites_only,
         'unread_only'    => true,
         'users_id'       => $users_id,
     ] + Statistics::toArticleFilters(
         Statistics::parseTechnologyFilter((string) ($_POST['tech'] ?? ''))
     );
+
+    // Même filtre de plugin que la liste affichée : on ne marque que ce qu'on voit.
+    $plug = ListFilters::normalizeKey((string) ($_POST['plug'] ?? ''));
+    if ($plug !== '') {
+        $filters['article_ids'] = ListFilters::collect($plug, $users_id)['article_ids'];
+    }
 
     // Les cartes marquées sortent du filtre « non lues » : on repart donc
     // toujours du premier lot, avec une borne de sécurité.
@@ -188,10 +202,26 @@ $filters = [
     'followed_only'  => (int) ($_GET['followed'] ?? 0) === 1,
     'date_from'      => ArticleQuery::normalizeDate((string) ($_GET['from'] ?? '')),
     'date_to'        => ArticleQuery::normalizeDate((string) ($_GET['to'] ?? '')),
+    'period'         => ArticleQuery::normalizePeriod(
+        isset($_GET['period']) ? (string) $_GET['period'] : null,
+        $period_default
+    ),
     'favorites_only' => $favorites_only,
     'sort'           => $sort,
     'users_id'       => $users_id,
 ];
+
+// Début effectif de la période glissante (les dates saisies l'emportent).
+$period_from = $filters['date_from'] === '' && $filters['date_to'] === ''
+    ? ArticleQuery::periodStart($filters['period'])
+    : '';
+
+// Filtres proposés par d'autres plugins (« touchent notre parc »…).
+$plug         = ListFilters::normalizeKey((string) ($_GET['plug'] ?? ''));
+$list_filters = ListFilters::collect($plug, $users_id);
+if ($list_filters['article_ids'] !== null) {
+    $filters['article_ids'] = $list_filters['article_ids'];
+}
 
 // Vue demandée : cartes, liste tabulaire ou statistiques.
 // Le choix est mémorisé dans la session pour être retrouvé d'une visite à
@@ -281,6 +311,12 @@ TemplateRenderer::getInstance()->display('@veilletool/articles.html.twig', [
     'categories'     => $categories,
     'sources'        => $sources,
     'filters'        => $filters,
+    'periods'        => ArticleQuery::getPeriods(),
+    'period_default' => $period_default,
+    'period_from'    => $period_from,
+    'plug'           => $plug,
+    'plug_options'   => $list_filters['options'],
+    'plug_unavailable' => $list_filters['unavailable'],
     'favorites_only' => $favorites_only,
     'total'          => $total,
     'start'          => $start,

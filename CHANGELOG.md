@@ -7,6 +7,27 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.16.0] - 2026-12-21
+
+### Ajouté
+
+- **Filtre de la liste proposé par un plugin** : nouveau hook
+  `veilletool_list_filters` (contrat 1.0, `ListFilters::API_VERSION`), un appel
+  par page de liste. Un plugin ajoute un choix dans la liste « Afficher » (par
+  exemple AssetGuard : « Touchent notre parc ») et donne les cartes retenues
+  pour le filtre choisi. Clé dans un format fermé, textes bornés, identifiants
+  entiers. Si le filtre ne répond pas, la liste est vide avec un message
+  orange, jamais toute la veille sous l'étiquette du filtre. Sans plugin, la
+  liste « Afficher » n'apparaît pas.
+- **Période glissante** : liste « Période » (7 derniers jours, 30 derniers
+  jours, toute la veille). Une date saisie la remplace. Les filtres enregistrés
+  et « Tout marquer comme lu » la reprennent.
+
+### Modifié
+
+- L'observatoire s'ouvre sur les **7 derniers jours** (avant : toute la veille).
+  Les favoris s'ouvrent toujours sur toute la veille.
+
 ## [1.15.0] - 2026-12-18
 
 ### Ajouté

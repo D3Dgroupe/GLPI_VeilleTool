@@ -65,6 +65,8 @@ class FilterPreset extends CommonDBTM
         'followed',
         'sort',
         'view',
+        'period',
+        'plug',
     ];
 
     public static function getTypeName($nb = 0)
@@ -233,6 +235,15 @@ class FilterPreset extends CommonDBTM
 
         if (isset($params['from']) || isset($params['to'])) {
             $bouts[] = __('sur une période', 'veilletool');
+        } elseif (isset($params['period'])) {
+            $periode = \GlpiPlugin\Veilletool\Cards\ArticleQuery::getPeriods()[$params['period']] ?? '';
+            if ($periode !== '') {
+                $bouts[] = $periode;
+            }
+        }
+
+        if (isset($params['plug'])) {
+            $bouts[] = __('filtre d\'un plugin', 'veilletool');
         }
 
         return implode(', ', $bouts);
