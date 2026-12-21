@@ -27,6 +27,10 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 - L'observatoire s'ouvre sur les **7 derniers jours** (avant : toute la veille).
   Les favoris s'ouvrent toujours sur toute la veille.
+- **Un seul titre** : quand un plugin propose un titre d'affichage, la page de
+  la carte l'affiche aussi (avant : titre d'origine). La ligne « Titre
+  d'origine : … » sous le titre de la liste est retirée ; le titre d'origine
+  est en tête de « Article d'origine ».
 
 ## [1.15.0] - 2026-12-18
 

@@ -58,13 +58,9 @@
                                 <i class="ti ti-point-filled text-azure veille-unread-mark"
                                    title="{{ __('Non lue', 'veilletool') }}"></i>
                                 <a href="{{ form_url }}?id={{ card.id }}"
-                                   target="_blank" rel="noopener"
-                                   {% if card.display_title %}title="{{ card.name }}"{% endif %}>{{ card.display_title ?: card.name }}</a>
+                                   target="_blank" rel="noopener">{{ card.display_title ?: card.name }}</a>
                                 {% if card.author is not empty %}
                                     <div class="text-secondary small">{{ card.author }}</div>
-                                {% endif %}
-                                {% if card.display_title %}
-                                    <div class="text-secondary small veille-original-title">{{ __('Titre d\'origine : %s', 'veilletool')|format(card.name) }}</div>
                                 {% endif %}
                                 {{ include('@veilletool/parts/card_badges.html.twig', {'badges': card.badges}, with_context = false) }}
                             </td>

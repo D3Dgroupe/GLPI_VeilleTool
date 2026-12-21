@@ -32,7 +32,9 @@
                 {% endfor %}
             </div>
 
-            <h1 class="h2">{{ card.name }}</h1>
+            {# Même titre que dans la liste : celui proposé par un plugin s'il existe ; le titre d'origine est
+               dans « Article d'origine ». #}
+            <h1 class="h2">{{ card.display_title ?: card.name }}</h1>
 
             <div class="text-secondary mb-3">
                 <i class="ti {{ card.is_manual ? 'ti-pencil' : 'ti-rss' }} me-1"></i>{{ card.source_name }}
@@ -214,6 +216,9 @@
             <details class="veille-original-article" {{ fold_article ? '' : 'open' }}>
             <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Article d\'origine', 'veilletool') }}</summary>
             <div class="veille-content">
+                {% if card.display_title %}
+                    <p class="fw-bold veille-original-title">{{ __('Titre d\'origine : %s', 'veilletool')|format(card.name) }}</p>
+                {% endif %}
                 {# Les liens du contenu ouvrent un nouvel onglet : ils
                    renvoient hors de GLPI, et on ne doit pas perdre la carte
                    qu'on est en train de lire. #}
