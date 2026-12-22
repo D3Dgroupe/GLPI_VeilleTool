@@ -150,6 +150,7 @@ final class ArticleDecorator
                 ? Score::describe($row['interest_score'])
                 : ['label' => __('À classer', 'veilletool'), 'color' => '#868e96', 'text_color' => '#ffffff', 'icon' => 'ti ti-hourglass'] + Score::describe(0);
             $row['score_reason']   = (string) ($row['score_reason'] ?? '');
+            $row['score_bands']    = Score::bands($row['is_classified'] ? $row['interest_score'] : null);
             $row['score_detail']   = Score::explain($row);
 
             $decorated[] = $row;

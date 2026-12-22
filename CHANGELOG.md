@@ -30,6 +30,7 @@ versionnage [SemVer](https://semver.org/lang/fr/).
   score). Les choix faits à la main restent.
 - Envoi des listes de thèmes à un fournisseur d'IA externe validé par l'expert
   cyber le 22/12.
+- Carte : « Pourquoi ce score ? » sous la raison de l'IA, avec la grille de notation suivie par l'IA (même grille que l'étape 1c d'AIHub) et la tranche de la carte en évidence ; le titre replié du classement montre le score.
 
 ## [1.16.0] - 2026-12-21
 

@@ -379,6 +379,26 @@ class Score
         return self::isClassified($row) ? max(0, min(100, (int) $row['score_ai'])) : 0;
     }
 
+    /**
+     * Grille de notation donnée à l'IA (1.17.0, pour expliquer le score dans la carte). Même grille que la consigne
+     * de l'étape 1c d'AIHub (PromptCatalog, CLASSIFICATION) : à garder identique.
+     *
+     * @return list<array{min: int, max: int, label: string, current: bool}>
+     */
+    public static function bands(?int $score): array
+    {
+        $bands = [
+            [90, 100, __('faille critique ou activement exploitée sur un produit très répandu', 'veilletool')],
+            [70, 89, __('faille haute ou correctif important à appliquer', 'veilletool')],
+            [50, 69, __('faille moyenne, fin de support, changement à prévoir', 'veilletool')],
+            [30, 49, __('nouveauté ou réglementation utile à connaître', 'veilletool')],
+            [0, 29, __('information générale peu utile', 'veilletool')],
+        ];
+
+        return array_map(static fn (array $b): array => ['min' => $b[0], 'max' => $b[1], 'label' => $b[2],
+            'current' => $score !== null && $score >= $b[0] && $score <= $b[1]], $bands);
+    }
+
     /** Vrai si l'IA a donné un score à la carte (1.17.0). */
     public static function isClassified(array $row): bool
     {

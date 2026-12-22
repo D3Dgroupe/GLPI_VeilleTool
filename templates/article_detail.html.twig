@@ -84,7 +84,10 @@
             {# Avec un bloc de plugin, ce classement (utile pour trier la liste) est replié, comme l'article d'origine. #}
             {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
             <details class="veille-ranking mb-3" {{ fold_article ? '' : 'open' }}>
-            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Classement dans la veille (score d\'intérêt, technologies reconnues)', 'veilletool') }}</summary>
+            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">
+                {{ __('Classement dans la veille', 'veilletool') }}
+                {% if card.is_classified %}— {{ __('score d\'intérêt', 'veilletool') }} {{ card.interest_score }}/100, {{ __('pourquoi ?', 'veilletool') }}{% endif %}
+            </summary>
             <div class="row g-3 mb-3">
                 <div class="col-12 col-lg-6">
                     <div class="card card-sm h-100">
@@ -113,6 +116,20 @@
                                     <i class="ti ti-hourglass me-1"></i>{{ __('Pas encore classée par l\'IA : thèmes, technologies et score arrivent après l\'analyse.', 'veilletool') }}
                                 {% endif %}
                             </p>
+                            {# 1.17.0 : la grille donnée à l'IA, tranche de la carte en évidence. #}
+                            {% if card.is_classified %}
+                                <div class="small mt-2 veille-score-grid">
+                                    <div class="fw-bold mb-1">{{ __('Pourquoi ce score ? La grille suivie par l\'IA :', 'veilletool') }}</div>
+                                    <ul class="list-unstyled mb-1">
+                                        {% for b in card.score_bands %}
+                                            <li class="{{ b.current ? 'fw-bold veille-score-band-current' : 'text-secondary' }}">
+                                                <i class="ti {{ b.current ? 'ti-arrow-right' : 'ti-point' }} me-1"></i>{{ b.min }} à {{ b.max }} : {{ b.label }}{{ b.current ? ' ← ' ~ __('cette carte', 'veilletool') : '' }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="text-secondary">{{ __('L\'IA ne lit que l\'avis public (jamais notre parc). La gravité de la carte peut aussi tenir compte de nos postes touchés.', 'veilletool') }}</div>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
