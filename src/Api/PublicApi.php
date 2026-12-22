@@ -232,8 +232,19 @@ final class PublicApi implements PublicApiV1
         $matcher = TechnologyMatcher::getInstance();
         $targets = [];
         foreach (array_slice(array_values(array_filter($technologies, 'is_string')), 0, 8) as $name) {
-            foreach ($matcher->matchText(mb_substr($name, 0, 120)) as $t) {
+            $name  = trim((string) preg_replace('/\s+/u', ' ', mb_substr($name, 0, 120)));
+            $found = $matcher->matchText($name);
+            foreach ($found as $t) {
                 $targets[$t['categorie'] . '|' . $t['famille'] . '|' . $t['name']] = $t;
+            }
+            // Le référentiel ne connaît souvent que des versions précises (« Windows 11 24H2 ») : un nom plus
+            // général donné par l'IA (« Windows 11 ») est rangé, tel qu'écrit, dans la famille de ces entrées. Le
+            // camembert peut alors descendre de « Windows - Client » à « Windows 10 », « Windows 11 ».
+            if (array_filter($found, static fn (array $t): bool => $t['name'] !== '') === []) {
+                $t = self::familyOfPrefix($name);
+                if ($t !== null) {
+                    $targets[$t['categorie'] . '|' . $t['famille'] . '|' . $t['name']] = $t;
+                }
             }
         }
         $knownFamilies = array_flip(array_map('mb_strtolower', self::families()));
@@ -255,6 +266,34 @@ final class PublicApi implements PublicApiV1
         ], ['id' => $id]);
 
         return ['themes' => count($themeIds), 'technologies' => $links['links']];
+    }
+
+    /**
+     * Famille des entrées du référentiel dont le nom commence par `$name` suivi d'un espace (« Windows 11 » →
+     * « Windows 11 24H2 », « Windows 11 25H2 »…), la plus fréquente ; null si aucune.
+     *
+     * @return array{categorie:string, famille:string, name:string, confidence:int}|null
+     */
+    private static function familyOfPrefix(string $name): ?array
+    {
+        /** @var \DBmysql $DB */
+        global $DB;
+
+        if (mb_strlen($name) < 3) {
+            return null;
+        }
+        $row = $DB->request([
+            'SELECT' => ['categorie', 'famille', 'COUNT' => 'id AS cpt'],
+            'FROM'   => Technology::getTable(),
+            'WHERE'  => ['name' => ['LIKE', addcslashes($name, '%_\\') . ' %']],
+            'GROUPBY' => ['categorie', 'famille'],
+            'ORDER'  => ['cpt DESC'],
+            'LIMIT'  => 1,
+        ])->current();
+
+        return $row === null ? null : [
+            'categorie' => (string) $row['categorie'], 'famille' => (string) $row['famille'], 'name' => mb_substr($name, 0, 190), 'confidence' => 70,
+        ];
     }
 
     /** @return list<string> familles du référentiel */

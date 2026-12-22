@@ -881,7 +881,7 @@ function plugin_veilletool_migrateTo1170(Migration $migration)
 
     $articles = Article::getTable();
     $migration->addField($articles, 'score_ai', 'int DEFAULT NULL', ['after' => 'is_indexed']);
-    $migration->addField($articles, 'score_reason', 'string', ['after' => 'score_ai', 'value' => '']);
+    $migration->addField($articles, 'score_reason', "varchar(500) NOT NULL DEFAULT ''", ['after' => 'score_ai']);
     $migration->addField($articles, 'date_classified', 'timestamp NULL DEFAULT NULL', ['after' => 'score_reason']);
     $migration->migrationOneTable($articles);
 
