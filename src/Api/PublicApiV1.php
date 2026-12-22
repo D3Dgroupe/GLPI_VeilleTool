@@ -30,7 +30,7 @@ namespace GlpiPlugin\Veilletool\Api;
  */
 interface PublicApiV1
 {
-    public const VERSION = '1.1';
+    public const VERSION = '1.2';
 
     /** Nombre maximal de cartes par appel de {@see listArticles()}. */
     public const MAX_LIMIT = 500;
@@ -86,4 +86,35 @@ interface PublicApiV1
      * @return array<int, array{category:string, family:string, name:string}>
      */
     public function getFollowedTechnologies(): array;
+
+    /**
+     * Depuis 1.2 : choix proposés à l'IA pour classer une carte - thèmes
+     * actifs et familles du référentiel des technologies.
+     *
+     * @return array{themes: list<string>, families: list<string>}
+     */
+    public function getClassificationChoices(): array;
+
+    /**
+     * Depuis 1.2 : enregistre le classement d'une carte fait par l'IA
+     * (demande de Kevin, 1.17.0) et **remplace** le précédent :
+     *
+     * - `themes` : noms pris dans getClassificationChoices() (les autres sont
+     *   ignorés), 3 au plus ;
+     * - `technologies` : noms libres (« Windows 11 »), rattachés au
+     *   référentiel par VeilleTool, 8 au plus ; `families` : familles prises
+     *   dans getClassificationChoices(), gardées seules si aucun nom ne s'y
+     *   rattache ;
+     * - `score` : intérêt de 0 à 100, `reason` : sa raison (500 caractères).
+     *
+     * Les technologies ajoutées à la main restent. Droit de lecture de la
+     * veille exigé (même contrôle que les lectures).
+     *
+     * @param list<string> $themes
+     * @param list<string> $technologies
+     * @param list<string> $families
+     *
+     * @return array{themes:int, technologies:int}|null null si la carte n'existe pas
+     */
+    public function classify(int $id, array $themes, array $technologies, array $families, int $score, string $reason): ?array;
 }

@@ -143,8 +143,13 @@ final class ArticleDecorator
 
             $row['ai_url'] = AiPrompt::toUrl($row['ai_prompt']);
 
+            // 1.17.0 : score donné par l'IA ; carte pas encore classée = « À classer ».
+            $row['is_classified']  = Score::isClassified($row);
             $row['interest_score'] = Score::fromRow($row);
-            $row['priority']       = Score::describe($row['interest_score']);
+            $row['priority']       = $row['is_classified']
+                ? Score::describe($row['interest_score'])
+                : ['label' => __('À classer', 'veilletool'), 'color' => '#868e96', 'text_color' => '#ffffff', 'icon' => 'ti ti-hourglass'] + Score::describe(0);
+            $row['score_reason']   = (string) ($row['score_reason'] ?? '');
             $row['score_detail']   = Score::explain($row);
 
             $decorated[] = $row;

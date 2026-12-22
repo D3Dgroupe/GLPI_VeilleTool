@@ -89,7 +89,7 @@
                              # niveau de priorité et le détail des composantes
                              # restent en infobulle.
                              #}
-                            {% set score_title = card.priority.label ~ ' · ' ~ __('Score d\'intérêt', 'veilletool') %}
+                            {% set score_title = card.priority.label ~ ' · ' ~ __('Score d\'intérêt donné par l\'IA', 'veilletool') ~ (card.score_reason ? ' · ' ~ card.score_reason : '') %}
                             {% for part in card.score_detail %}
                                 {% set score_title = score_title ~ ' · ' ~ part.label ~ ' ' ~ part.value
                                     ~ ' (' ~ __('poids', 'veilletool') ~ ' ' ~ part.weight ~ ')' %}
@@ -101,7 +101,7 @@
                                    passe donc sur une pastille, et le chiffre garde la couleur
                                    du texte courant. #}
                                 <span class="veille-dot"
-                                      style="background-color: {{ card.priority.color }}"></span>{{ card.interest_score }}%
+                                      style="background-color: {{ card.priority.color }}"></span>{{ card.is_classified ? card.interest_score ~ '%' : '—' }}
                             </td>
 
                             {% if has_assets_column %}

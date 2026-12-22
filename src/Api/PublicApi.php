@@ -11,7 +11,11 @@ namespace GlpiPlugin\Veilletool\Api;
 use Glpi\DBAL\QueryExpression;
 use Glpi\RichText\RichText;
 use GlpiPlugin\Veilletool\Article;
+use GlpiPlugin\Veilletool\Article_Category;
 use GlpiPlugin\Veilletool\Article_Technology;
+use GlpiPlugin\Veilletool\Category;
+use GlpiPlugin\Veilletool\Technology;
+use GlpiPlugin\Veilletool\TechnologyMatcher;
 use GlpiPlugin\Veilletool\FollowedTechnology;
 use GlpiPlugin\Veilletool\Source;
 use Session;
@@ -77,7 +81,7 @@ final class PublicApi implements PublicApiV1
             'url'                   => (string) $row['url'],
             'origin'                => (string) $row['origin'],
             'source_id'             => (int) $row['plugin_veilletool_sources_id'],
-            'source_classification' => self::classify($row, $classifications),
+            'source_classification' => self::sourceClassification($row, $classifications),
             'date_published'        => $row['date_published'] !== null ? (string) $row['date_published'] : null,
             'date_mod'              => $row['date_mod'] !== null ? (string) $row['date_mod'] : null,
             'content_complete'      => $row['date_content_fetched'] !== null,
@@ -118,7 +122,7 @@ final class PublicApi implements PublicApiV1
             'origin'                => (string) $row['origin'],
             'source'                => $sources_id > 0 ? Source::getDisplayName($sources_id) : '',
             'source_id'             => $sources_id,
-            'source_classification' => self::classify($row, $classifications),
+            'source_classification' => self::sourceClassification($row, $classifications),
             'date_published'        => $row['date_published'] !== null ? (string) $row['date_published'] : null,
             'date_mod'              => $row['date_mod'] !== null ? (string) $row['date_mod'] : null,
             'content_hash'          => hash('sha256', $title . "\n" . $summary . "\n" . $content),
@@ -168,7 +172,7 @@ final class PublicApi implements PublicApiV1
      * @param array<string, mixed> $row
      * @param array<int, string>   $classifications
      */
-    private static function classify(array $row, array $classifications): string
+    private static function sourceClassification(array $row, array $classifications): string
     {
         $sources_id = (int) $row['plugin_veilletool_sources_id'];
 
@@ -188,6 +192,97 @@ final class PublicApi implements PublicApiV1
         $text = RichText::getTextFromHtml($html, false, true);
 
         return trim((string) preg_replace('/[ \t]+/u', ' ', $text));
+    }
+
+    public function getClassificationChoices(): array
+    {
+        $this->assertCanRead();
+
+        return [
+            'themes'   => array_values(array_unique(array_column(Category::getActiveCategories(), 'name'))),
+            'families' => self::families(),
+        ];
+    }
+
+    public function classify(int $id, array $themes, array $technologies, array $families, int $score, string $reason): ?array
+    {
+        /** @var \DBmysql $DB */
+        global $DB;
+
+        $this->assertCanRead();
+        if ($id <= 0 || countElementsInTable(Article::getTable(), ['id' => $id]) === 0) {
+            return null;
+        }
+
+        // Thèmes : seulement ceux qui existent et sont actifs.
+        $byName = [];
+        foreach (Category::getActiveCategories() as $category) {
+            $byName[mb_strtolower($category['name'])] = $category['id'];
+        }
+        $themeIds = [];
+        foreach (array_slice(array_values(array_filter($themes, 'is_string')), 0, 3) as $name) {
+            if (isset($byName[mb_strtolower(trim($name))])) {
+                $themeIds[] = $byName[mb_strtolower(trim($name))];
+            }
+        }
+        Article_Category::setCategories($id, array_values(array_unique($themeIds)));
+
+        // Technologies : chaque nom donné par l'IA est rattaché au référentiel
+        // par le code ; une famille choisie sans nom rattaché est gardée seule.
+        $matcher = TechnologyMatcher::getInstance();
+        $targets = [];
+        foreach (array_slice(array_values(array_filter($technologies, 'is_string')), 0, 8) as $name) {
+            foreach ($matcher->matchText(mb_substr($name, 0, 120)) as $t) {
+                $targets[$t['categorie'] . '|' . $t['famille'] . '|' . $t['name']] = $t;
+            }
+        }
+        $knownFamilies = array_flip(array_map('mb_strtolower', self::families()));
+        $covered = array_flip(array_map(static fn (array $t): string => mb_strtolower($t['famille']), $targets));
+        foreach (array_slice(array_values(array_filter($families, 'is_string')), 0, 5) as $family) {
+            $key = mb_strtolower(trim($family));
+            if (isset($knownFamilies[$key]) && !isset($covered[$key])) {
+                foreach (self::familyEntries(trim($family)) as $t) {
+                    $targets[$t['categorie'] . '|' . $t['famille'] . '|'] = $t;
+                }
+            }
+        }
+        $links = Article_Technology::setForArticle($id, array_values($targets));
+
+        $DB->update(Article::getTable(), [
+            'score_ai'        => max(0, min(100, $score)),
+            'score_reason'    => mb_substr(trim((string) preg_replace('/\s+/u', ' ', $reason)), 0, 500),
+            'date_classified' => date('Y-m-d H:i:s'),
+        ], ['id' => $id]);
+
+        return ['themes' => count($themeIds), 'technologies' => $links['links']];
+    }
+
+    /** @return list<string> familles du référentiel */
+    private static function families(): array
+    {
+        /** @var \DBmysql $DB */
+        global $DB;
+
+        $out = [];
+        foreach ($DB->request(['SELECT' => ['famille'], 'DISTINCT' => true, 'FROM' => Technology::getTable(), 'WHERE' => ['NOT' => ['famille' => '']], 'ORDER' => ['famille ASC']]) as $row) {
+            $out[] = (string) $row['famille'];
+        }
+
+        return $out;
+    }
+
+    /** @return list<array{categorie:string, famille:string, name:string, confidence:int}> */
+    private static function familyEntries(string $family): array
+    {
+        /** @var \DBmysql $DB */
+        global $DB;
+
+        $out = [];
+        foreach ($DB->request(['SELECT' => ['categorie', 'famille'], 'DISTINCT' => true, 'FROM' => Technology::getTable(), 'WHERE' => ['famille' => $family]]) as $row) {
+            $out[] = ['categorie' => (string) $row['categorie'], 'famille' => (string) $row['famille'], 'name' => '', 'confidence' => 80];
+        }
+
+        return $out;
     }
 
     private function assertCanRead(): void

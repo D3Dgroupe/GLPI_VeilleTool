@@ -41,12 +41,18 @@
     <form method="post" action="{{ page_url }}">
         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
 
+        {# 1.17.0 : le score est donné par l'IA ; les poids ne servent plus. #}
+        <div class="alert alert-info">
+            <i class="ti ti-sparkles me-1"></i>
+            {{ __('Depuis la version 1.17.0, le score d\'intérêt, les thèmes et les technologies de chaque carte sont donnés par l\'IA (plugin AIHub). Les poids et la fraîcheur ne servent plus ; seuls les niveaux de priorité (couleurs et seuils) et le tri par défaut se règlent ici.', 'veilletool') }}
+        </div>
+
         <div class="row row-cards">
 
             {# ------------------------------------------------------------ #}
-            {# Poids des composantes                                         #}
+            {# Poids des composantes (plus utilisés depuis 1.17.0)           #}
             {# ------------------------------------------------------------ #}
-            <div class="col-12 col-xl-7 d-flex">
+            <div class="col-12 col-xl-7 d-none">
                 <div class="card flex-fill">
                     <div class="card-header">
                         <h3 class="card-title">
