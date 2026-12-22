@@ -104,6 +104,9 @@ final class ArticleDecorator
             // choisir ses colonnes.
             $row['technologies'] = $technologies[$id] ?? [];
             $row['badges']       = $badges[$id] ?? [];
+            // Titre d'affichage proposé par un plugin (1.14.0) : seul l'affichage change,
+            // `name` reste le titre d'origine.
+            $row['display_title'] = CardBadges::firstDisplayTitle($row['badges']);
             $row['is_followed']  = false;
             foreach ($row['technologies'] as $technology) {
                 if (
