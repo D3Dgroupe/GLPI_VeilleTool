@@ -26,6 +26,9 @@
                         <th>{{ __('Source', 'veilletool') }}</th>
                         <th>{{ __('Date de publication', 'veilletool') }}</th>
                         <th class="text-end" style="width: 5rem;">{{ __('Score', 'veilletool') }}</th>
+                        {% if has_assets_column %}
+                            <th class="text-center" style="width: 7rem;" title="{{ __('Appareils de notre parc potentiellement concernés (selon le plugin qui compare la veille au parc)', 'veilletool') }}">{{ __('Notre parc', 'veilletool') }}</th>
+                        {% endif %}
                         <th class="text-center" style="width: 4rem;">
                             <i class="ti ti-message-circle" title="{{ _n('Commentaire', 'Commentaires', 2, 'veilletool') }}"></i>
                         </th>
@@ -100,6 +103,16 @@
                                 <span class="veille-dot"
                                       style="background-color: {{ card.priority.color }}"></span>{{ card.interest_score }}%
                             </td>
+
+                            {% if has_assets_column %}
+                                <td class="text-center veille-list-assets">
+                                    {% if card.assets is not null and card.assets > 0 %}
+                                        <span class="badge" title="{{ __('Appareil(s) potentiellement concerné(s)', 'veilletool') }}"><i class="ti ti-device-desktop me-1"></i>{{ card.assets }}</span>
+                                    {% else %}
+                                        <span class="text-secondary">-</span>
+                                    {% endif %}
+                                </td>
+                            {% endif %}
 
                             <td class="text-center">
                                 {{ card.comment_count > 0 ? card.comment_count : '' }}

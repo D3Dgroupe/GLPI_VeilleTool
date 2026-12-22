@@ -5,7 +5,7 @@
  #}
 {% if badges is not empty %}
     <div class="veille-ext-badges">
-        {% for badge in badges %}
+        {% for badge in badges|filter(b => b.label is not empty) %}
             {% set title = badge.summary
                 ~ (badge.score is not null ? (badge.summary ? ' - ' : '') ~ __('score', 'veilletool') ~ ' ' ~ badge.score : '')
                 ~ (badge.assets is not null ? ' - ' ~ badge.assets ~ ' ' ~ __('actif(s) concerné(s)', 'veilletool') : '') %}

@@ -222,6 +222,12 @@
             <div class="veille-content">
                 {% if card.display_title %}
                     <p class="fw-bold veille-original-title">{{ __('Titre d\'origine : %s', 'veilletool')|format(card.name) }}</p>
+                    {% if card.url is not empty %}
+                        <p class="veille-original-link">
+                            <i class="ti ti-external-link me-1"></i>{{ __('Lien d\'origine :', 'veilletool') }}
+                            <a href="{{ card.url }}" target="_blank" rel="noopener noreferrer">{{ card.url }}</a>
+                        </p>
+                    {% endif %}
                 {% endif %}
                 {# Les liens du contenu ouvrent un nouvel onglet : ils
                    renvoient hors de GLPI, et on ne doit pas perdre la carte

@@ -145,6 +145,13 @@ final class ArticleQuery
         $order = self::buildOrder(
             self::normalizeSort((string) ($filters['sort'] ?? ''))
         );
+        // Tri « cartes d'un filtre de plugin d'abord » (1.16.0) : identifiants déjà bornés par ListFilters.
+        $first = array_values(array_filter(array_map('intval', (array) ($filters['first_ids'] ?? [])), static fn (int $id): bool => $id > 0));
+        if ($first !== []) {
+            array_unshift($order, new QueryExpression(
+                'CASE WHEN ' . $DB->quoteName($table . '.id') . ' IN (' . implode(',', $first) . ') THEN 0 ELSE 1 END'
+            ));
+        }
 
         // Temps 1 : l'ordre et la page, sur les identifiants seuls.
         $criteria = self::buildCriteria($filters);

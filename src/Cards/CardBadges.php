@@ -32,9 +32,15 @@ use Toolbox;
  *           // 1.1 : titre affiché À LA PLACE du titre d'origine, facultatif ;
  *           // le premier fourni pour une carte l'emporte.
  *           'display_title' => 'Éditeur Produit — type — gravité',
+ *           // 1.2 : aperçu affiché sur la carte À LA PLACE du début du texte
+ *           // d'origine (même règle), facultatif.
+ *           'excerpt' => 'Résumé en deux phrases.',
  *       ];
  *       return $param;
  *   }
+ *
+ * 1.2 : `label` vide = pastille de données seules (titre, aperçu) : rien
+ * n'est affiché comme pastille (ex. : pas de gravité pour une actualité).
  *
  * Tout ce qui revient est filtré : champs inconnus ignorés, textes bornés,
  * niveau pris dans une liste fermée, lien limité aux pages de GLPI. Sans
@@ -54,8 +60,12 @@ final class CardBadges
 
     /**
      * Version du contrat du hook. 1.1 : champ facultatif `display_title`.
+     * 1.2 : champ facultatif `excerpt`, `label` vide = pas de pastille affichée.
      */
-    public const API_VERSION = '1.1';
+    public const API_VERSION = '1.2';
+
+    /** Longueur maximale d'un aperçu. */
+    public const EXCERPT_MAX = 400;
 
     /** Longueur maximale d'un titre d'affichage. */
     public const DISPLAY_TITLE_MAX = 160;
@@ -64,7 +74,7 @@ final class CardBadges
      * @param int[] $article_ids
      *
      * @return array<int, array<int, array{label:string, level:string, score:?int,
-     *     assets:?int, summary:string, url:string, display_title:string}>>
+     *     assets:?int, summary:string, url:string, display_title:string, excerpt:string}>>
      */
     public static function collect(array $article_ids, int $users_id): array
     {
@@ -94,7 +104,7 @@ final class CardBadges
      * @param int[] $article_ids
      *
      * @return array<int, array<int, array{label:string, level:string, score:?int,
-     *     assets:?int, summary:string, url:string, display_title:string}>>
+     *     assets:?int, summary:string, url:string, display_title:string, excerpt:string}>>
      */
     public static function sanitize(mixed $badges, array $article_ids): array
     {
@@ -111,7 +121,13 @@ final class CardBadges
             }
 
             foreach (array_slice(array_values($list), 0, self::MAX_PER_CARD) as $badge) {
-                if (!is_array($badge) || !is_string($badge['label'] ?? null) || trim($badge['label']) === '') {
+                if (!is_array($badge) || !is_string($badge['label'] ?? null)) {
+                    continue;
+                }
+                $excerpt = self::displayTitle($badge['excerpt'] ?? null, self::EXCERPT_MAX);
+                $title = self::displayTitle($badge['display_title'] ?? null);
+                // Sans libellé, la pastille n'a de sens que si elle porte un titre ou un aperçu.
+                if (trim($badge['label']) === '' && $excerpt === '' && $title === '') {
                     continue;
                 }
 
@@ -125,7 +141,8 @@ final class CardBadges
                     'assets'  => self::boundedInt($badge['assets'] ?? null, 0, PHP_INT_MAX),
                     'summary' => is_string($badge['summary'] ?? null) ? mb_substr(trim($badge['summary']), 0, 300) : '',
                     'url'     => self::internalUrl($badge['url'] ?? null),
-                    'display_title' => self::displayTitle($badge['display_title'] ?? null),
+                    'display_title' => $title,
+                    'excerpt' => $excerpt,
                 ];
             }
         }
@@ -137,14 +154,48 @@ final class CardBadges
      * Titre d'affichage : texte d'une ligne, sans caractère de contrôle, borné.
      * Chaîne vide si absent ou invalide (le titre d'origine est alors gardé).
      */
-    public static function displayTitle(mixed $title): string
+    public static function displayTitle(mixed $title, int $max = self::DISPLAY_TITLE_MAX): string
     {
         if (!is_string($title)) {
             return '';
         }
         $title = preg_replace('/[\p{C}\s]+/u', ' ', $title);
 
-        return $title === null ? '' : mb_substr(trim($title), 0, self::DISPLAY_TITLE_MAX);
+        return $title === null ? '' : mb_substr(trim($title), 0, $max);
+    }
+
+    /**
+     * Premier aperçu fourni parmi les pastilles d'une carte, ou chaîne vide.
+     *
+     * @param array<int, array<string, mixed>> $badges pastilles déjà filtrées
+     */
+    public static function firstExcerpt(array $badges): string
+    {
+        foreach ($badges as $badge) {
+            if (($badge['excerpt'] ?? '') !== '') {
+                return $badge['excerpt'];
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Plus grand nombre d'actifs concernés annoncé pour une carte (colonne
+     * « Notre parc »), ou null si aucun plugin n'en donne.
+     *
+     * @param array<int, array<string, mixed>> $badges pastilles déjà filtrées
+     */
+    public static function maxAssets(array $badges): ?int
+    {
+        $max = null;
+        foreach ($badges as $badge) {
+            if (is_int($badge['assets'] ?? null)) {
+                $max = max($max ?? 0, $badge['assets']);
+            }
+        }
+
+        return $max;
     }
 
     /**

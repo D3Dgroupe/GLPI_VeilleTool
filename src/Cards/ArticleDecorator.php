@@ -123,7 +123,10 @@ final class ArticleDecorator
 
             // Aperçu affiché sur la carte, calculé une fois : le gabarit
             // remettait sinon le contenu HTML à plat à chaque rendu.
-            $row['excerpt'] = self::buildExcerpt($row);
+            // 1.16.0 : un plugin peut proposer son propre aperçu (AIHub : résumé
+            // en deux phrases) ; sinon, le début du texte d'origine.
+            $row['excerpt'] = CardBadges::firstExcerpt($row['badges']) ?: self::buildExcerpt($row);
+            $row['assets']  = CardBadges::maxAssets($row['badges']);
 
             if ($full) {
                 // Les liens du contenu renvoient hors de GLPI : ils s'ouvrent

@@ -187,10 +187,11 @@ if ($categories_id > 0 && !isset($categories[$categories_id])) {
 // Tri des cartes : par score d'intérêt par défaut - réglage de
 // l'administrateur -, ou par date si l'utilisateur préfère s'en passer.
 // Son choix est mémorisé dans sa session, comme le mode d'affichage.
-if (array_key_exists('sort', $_GET)) {
-    $_SESSION['plugin_veilletool_sort'] = ArticleQuery::normalizeSort((string) $_GET['sort']);
-}
-$sort = ArticleQuery::normalizeSort((string) ($_SESSION['plugin_veilletool_sort'] ?? ''));
+// 1.16.0 : « plug:<clé> » = cartes d'un filtre de plugin d'abord (ex. : celles
+// qui touchent notre parc), puis le tri par défaut.
+$sort_raw  = array_key_exists('sort', $_GET) ? (string) $_GET['sort'] : (string) ($_SESSION['plugin_veilletool_sort'] ?? '');
+$sort_plug = str_starts_with($sort_raw, 'plug:') ? ListFilters::normalizeKey(substr($sort_raw, 5)) : '';
+$sort      = $sort_plug !== '' ? 'plug:' . $sort_plug : ArticleQuery::normalizeSort($sort_raw);
 $_SESSION['plugin_veilletool_sort'] = $sort;
 
 $filters = [
@@ -207,7 +208,7 @@ $filters = [
         $period_default
     ),
     'favorites_only' => $favorites_only,
-    'sort'           => $sort,
+    'sort'           => $sort_plug !== '' ? ArticleQuery::normalizeSort('') : $sort,
     'users_id'       => $users_id,
 ];
 
@@ -221,6 +222,21 @@ $plug         = ListFilters::normalizeKey((string) ($_GET['plug'] ?? ''));
 $list_filters = ListFilters::collect($plug, $users_id);
 if ($list_filters['article_ids'] !== null) {
     $filters['article_ids'] = $list_filters['article_ids'];
+}
+$sort_modes = ArticleQuery::getSortModes();
+foreach ($list_filters['options'] as $key => $option) {
+    $sort_modes['plug:' . $key] = sprintf(__('%s d\'abord', 'veilletool'), $option['label']);
+}
+if ($sort_plug !== '') {
+    if (!isset($list_filters['options'][$sort_plug])) {
+        // Filtre disparu (plugin désactivé) : tri par défaut.
+        $sort = ArticleQuery::normalizeSort('');
+        $_SESSION['plugin_veilletool_sort'] = $sort;
+    } else {
+        $filters['first_ids'] = $sort_plug === $plug
+            ? (array) $list_filters['article_ids']
+            : (array) ListFilters::collect($sort_plug, $users_id)['article_ids'];
+    }
 }
 
 // Vue demandée : cartes, liste tabulaire ou statistiques.
@@ -295,7 +311,9 @@ TemplateRenderer::getInstance()->display('@veilletool/articles.html.twig', [
     'page_title'     => $page_title,
     'view'           => $view,
     'sort'           => $sort,
-    'sort_modes'     => ArticleQuery::getSortModes(),
+    'sort_modes'     => $sort_modes,
+    'stats_next_level' => $stats === null ? '' : Statistics::nextLevel($stats['level']),
+    'has_assets_column' => $list_filters['options'] !== [],
     'followed_count' => count(FollowedTechnology::getAll()),
     'stats'          => $stats,
     'stats_levels'      => Statistics::getLevels(),

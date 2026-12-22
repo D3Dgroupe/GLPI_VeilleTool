@@ -1255,9 +1255,14 @@ aux pages de GLPI. Si le hook échoue, l'erreur va dans `files/_log/veilletool.l
 et les cartes s'affichent normalement.
 
 `display_title` (contrat 1.1, `CardBadges::API_VERSION`) : le premier fourni
-pour une carte l'emporte. Le titre d'origine reste en bulle d'aide et sur une
-ligne « Titre d'origine : … » ; il n'est jamais modifié en base. Une ligne,
-sans caractère de contrôle, 160 caractères au plus.
+pour une carte l'emporte. Le titre d'origine reste en tête de « Article
+d'origine » ; il n'est jamais modifié en base. Une ligne, sans caractère de
+contrôle, 160 caractères au plus.
+
+Contrat 1.2 : `excerpt` (même règle, 400 caractères au plus) remplace l'aperçu
+de la carte (début du texte d'origine) ; `label` vide = aucune pastille
+affichée, seuls le titre et l'aperçu servent. `assets` alimente la colonne
+« Notre parc » de la vue liste (plus grand nombre annoncé pour la carte).
 
 ### Bloc dans le détail d'une carte : hook `veilletool_card_detail`
 
