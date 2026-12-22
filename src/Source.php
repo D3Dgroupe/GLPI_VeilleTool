@@ -11,6 +11,7 @@ namespace GlpiPlugin\Veilletool;
 use CommonDBTM;
 use CronTask;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Veilletool\Feed\ContentRecheck;
 use GlpiPlugin\Veilletool\Feed\FeedImporter;
 use GlpiPlugin\Veilletool\Feed\PageExtractor;
 use GlpiPlugin\Veilletool\Feed\SourceCron;
@@ -592,6 +593,9 @@ class Source extends CommonDBTM
      */
     public const CRON_TASK = 'CollectFeeds';
 
+    /** Tâche de relecture quotidienne des pages déjà reprises */
+    public const CRON_RECHECK = 'RecheckContent';
+
     /**
      * Informations affichées dans la configuration des actions
      * automatiques.
@@ -619,6 +623,18 @@ class Source extends CommonDBTM
     public static function cronCollectFeeds(CronTask $task)
     {
         return SourceCron::collectAll($task);
+    }
+
+    /**
+     * Tâche automatique : relit les pages des cartes récentes.
+     *
+     * @param CronTask $task
+     *
+     * @return int 1 si des cartes ont changé, 0 sinon
+     */
+    public static function cronRecheckContent(CronTask $task)
+    {
+        return ContentRecheck::run($task);
     }
 
     /**

@@ -110,6 +110,10 @@ function plugin_veilletool_doMigration(Migration $migration, string $from_versio
         plugin_veilletool_migrateTo1120($migration);
     }
 
+    if (version_compare($from_version, '1.13.0', '<')) {
+        plugin_veilletool_migrateTo1130($migration);
+    }
+
     // L'index de tri de l'observatoire, introduit en 1.9.1.
     // Sans garde de version, volontairement : l'étape compare l'index en
     // place au calcul du score, et n'agit que s'ils divergent.
@@ -836,6 +840,23 @@ function plugin_veilletool_migrateTo1111()
             'content_selector' => PLUGIN_VEILLETOOL_CERTFR_SELECTOR,
         ], ['id' => (int) $row['id']]);
     }
+}
+
+/**
+ * Vers la 1.13.0 : date de la dernière relecture de la page d'un article.
+ *
+ * @param Migration $migration
+ *
+ * @return void
+ */
+function plugin_veilletool_migrateTo1130(Migration $migration)
+{
+    $articles = Article::getTable();
+
+    $migration->addField($articles, 'date_content_checked', 'timestamp NULL DEFAULT NULL', [
+        'after' => 'date_content_fetched',
+    ]);
+    $migration->migrationOneTable($articles);
 }
 
 /**

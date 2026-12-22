@@ -7,6 +7,21 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.13.0] - 2026-12-17
+
+### Ajouté
+
+- **Relecture quotidienne des avis** : nouvelle tâche automatique
+  `RecheckContent`. Chaque jour à partir de 6 h, la page des cartes publiées
+  depuis moins de 30 jours est relue, pour les flux actifs dont l'option
+  *contenu complet* est posée. La carte n'est réécrite que si le texte a
+  changé. Jusqu'ici, une page reprise une fois n'était plus jamais relue :
+  un avis complété par l'éditeur gardait son premier texte.
+  Une version deux fois plus courte que le texte en place est ignorée (page
+  d'erreur ou mal reconnue).
+- `PublicApiV1` 1.1 : `listArticles()` indique si le texte complet a été
+  repris de la page (`content_complete`).
+
 ## [1.12.0] - 2026-12-03
 
 ### Ajouté
