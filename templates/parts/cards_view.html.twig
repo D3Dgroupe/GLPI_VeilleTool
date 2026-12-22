@@ -91,6 +91,8 @@
                                     {% endif %}
                                 </div>
                             {% endif %}
+
+                            {{ include('@veilletool/parts/card_badges.html.twig', {'badges': card.badges}, with_context = false) }}
                         </div>
 
                         {#
