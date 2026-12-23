@@ -20,6 +20,8 @@
     'view':      view,
     'sort':      sort,
     'tech':      tech,
+    'period':    filters.period,
+    'plug':      plug,
 }) %}
 
 <div class="veille-page">
@@ -45,7 +47,7 @@
             <a class="btn btn-outline-primary"
                href="{{ path('/plugins/veilletool/front/summary.php') }}?{{ {
                    'categories': filters.categories_id ? [filters.categories_id] : [],
-                   'from':       filters.date_from,
+                   'from':       filters.date_from ?: period_from,
                    'to':         filters.date_to,
                    'favorites':  favorites_only ? 1 : 0,
                    'unread':     filters.unread_only ? 1 : 0,
@@ -59,6 +61,22 @@
             {% endif %}
         </div>
     </div>
+
+    {# Filtre proposé par un autre plugin (« touchent notre parc »…), avec son retrait en un clic. #}
+    {% if plug is not empty %}
+        <div class="alert {{ plug_unavailable ? 'alert-warning' : 'alert-info' }} d-flex flex-wrap align-items-center gap-2 py-2">
+            <i class="{{ plug_unavailable ? 'ti ti-alert-triangle' : 'ti ti-filter' }}"></i>
+            {% if plug_unavailable %}
+                <span>{{ __('Ce filtre ne répond pas (plugin absent ou en erreur) : aucune carte n\'est affichée.', 'veilletool') }}</span>
+            {% else %}
+                <span>{{ __('Affichées :', 'veilletool') }} <strong>{{ plug_options[plug].label }}</strong></span>
+            {% endif %}
+            <a class="btn btn-sm btn-ghost-secondary ms-auto"
+               href="{{ list_url }}?{{ current_query|merge({'plug': null, 'start': 0})|filter(v => v is not empty)|url_encode }}">
+                <i class="ti ti-x me-1"></i>{{ __('Voir toutes les veilles', 'veilletool') }}
+            </a>
+        </div>
+    {% endif %}
 
     {# Rappel du filtre technologique actif, avec son retrait en un clic. #}
     {% if tech is not empty %}
@@ -153,6 +171,27 @@
                     </select>
                 </div>
 
+                {% if plug_options is not empty %}
+                    <div class="col-12 col-md-3">
+                        <label class="form-label" for="veille-plug">{{ __('Afficher', 'veilletool') }}</label>
+                        <select id="veille-plug" name="plug" class="form-select">
+                            <option value="">{{ __('Toutes les veilles', 'veilletool') }}</option>
+                            {% for key, option in plug_options %}
+                                <option value="{{ key }}" title="{{ option.title }}" {{ plug == key ? 'selected' : '' }}>{{ option.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="veille-period">{{ __('Période', 'veilletool') }}</label>
+                    <select id="veille-period" name="period" class="form-select">
+                        {% for value, label in periods %}
+                            <option value="{{ value }}" {{ filters.period == value ? 'selected' : '' }}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="col-6 col-md-3">
                     <label class="form-label" for="veille-from">{{ __('Publiées après le', 'veilletool') }}</label>
                     <input type="date" id="veille-from" name="from" class="form-control" value="{{ filters.date_from }}">
@@ -206,7 +245,7 @@
 
             <div class="card-body pt-0">
                 <small class="form-hint">
-                    {{ __('Une seule date remplie filtre « après » ou « avant ». Les deux ensemble donnent une fourchette.', 'veilletool') }}
+                    {{ __('Une seule date remplie filtre « après » ou « avant ». Les deux ensemble donnent une fourchette. Une date remplie remplace la période.', 'veilletool') }}
                 </small>
                 {% if filters.followed_only and followed_count == 0 %}
                     <div class="alert alert-warning mt-2 mb-0 py-2">
@@ -308,6 +347,8 @@
             <input type="hidden" name="to" value="{{ filters.date_to }}">
             <input type="hidden" name="followed" value="{{ filters.followed_only ? 1 : 0 }}">
             <input type="hidden" name="tech" value="{{ tech }}">
+            <input type="hidden" name="period" value="{{ filters.period }}">
+            <input type="hidden" name="plug" value="{{ plug }}">
             <button type="submit" name="mark_all_read" value="1" class="btn btn-sm btn-outline-secondary">
                 <i class="ti ti-checks me-1"></i>{{ __('Tout marquer comme lu', 'veilletool') }}
             </button>

@@ -30,6 +30,22 @@
         </div>
     </div>
 
+    {% if tech is not empty %}
+        {# Descente en cours : on montre d'où l'on vient, et comment remonter. #}
+        <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2">
+            <i class="ti ti-filter"></i>
+            <span>{{ __('Détail de :', 'veilletool') }} <strong>{{ tech_label }}</strong></span>
+            <a class="btn btn-sm btn-outline-primary ms-auto"
+               href="{{ list_url }}?{{ current_query|merge({'view': 'cards', 'start': null})|filter(v => v is not empty)|url_encode }}">
+                <i class="ti ti-cards me-1"></i>{{ __('Voir ces cartes', 'veilletool') }}
+            </a>
+            <a class="btn btn-sm btn-ghost-secondary"
+               href="{{ list_url }}?{{ current_query|merge({'view': 'stats', 'level': 'categorie', 'tech': null})|filter(v => v is not empty)|url_encode }}">
+                <i class="ti ti-arrow-back-up me-1"></i>{{ __('Revenir au début', 'veilletool') }}
+            </a>
+        </div>
+    {% endif %}
+
     <div class="card mb-3">
         <div class="card-header">
             <h3 class="card-title mb-0">
@@ -46,9 +62,15 @@
                          data-veille-chart-level="{{ stats.level }}"
                          data-veille-chart-other="{{ constant('GlpiPlugin\\Veilletool\\Technology::OTHER') }}"
                          data-veille-chart-other-value="{{ constant('GlpiPlugin\\Veilletool\\Statistics::FILTER_OTHER') }}"
-                         data-veille-chart-url="{{ list_url }}?{{ base_query|merge({'view': 'cards', 'tech': '__TECH__'})|filter(v => v is not empty)|url_encode }}"></div>
+                         data-veille-chart-url="{{ list_url }}?{{ current_query|merge({'view': 'cards', 'tech': '__TECH__', 'start': null})|filter(v => v is not empty)|url_encode }}"
+                         {% if stats_next_level %}data-veille-chart-drill-url="{{ list_url }}?{{ current_query|merge({'view': 'stats', 'level': stats_next_level, 'tech': '__TECH__'})|filter(v => v is not empty)|url_encode }}"{% endif %}></div>
                     <p class="text-secondary small text-center mb-0">
-                        <i class="ti ti-pointer me-1"></i>{{ __('Cliquez sur une part pour ouvrir les cartes correspondantes : les autres filtres sont remis à zéro.', 'veilletool') }}
+                        <i class="ti ti-pointer me-1"></i>
+                        {% if stats_next_level %}
+                            {{ __('Cliquez sur une part pour voir son détail (%s).', 'veilletool')|format(stats_levels[stats_next_level]|lower) }}
+                        {% else %}
+                            {{ __('Cliquez sur une part pour ouvrir les cartes correspondantes.', 'veilletool') }}
+                        {% endif %}
                     </p>
                 </div>
 
@@ -64,14 +86,20 @@
                             </thead>
                             <tbody>
                                 {% for slice in stats.slices %}
-                                    {% set slice_value = slice.label == constant('GlpiPlugin\\Veilletool\\Technology::OTHER')
+                                    {% set is_other = slice.label == constant('GlpiPlugin\\Veilletool\\Technology::OTHER') %}
+                                    {% set slice_value = is_other
                                         ? constant('GlpiPlugin\\Veilletool\\Statistics::FILTER_OTHER')
                                         : stats.level ~ ':' ~ slice.label %}
                                     <tr>
                                         <td>
-                                            <a href="{{ list_url }}?{{ base_query|merge({'view': 'cards', 'tech': slice_value})|filter(v => v is not empty)|url_encode }}">
-                                                {{ slice.label }}
-                                            </a>
+                                            {% if stats_next_level and not is_other %}
+                                                <a href="{{ list_url }}?{{ current_query|merge({'view': 'stats', 'level': stats_next_level, 'tech': slice_value})|filter(v => v is not empty)|url_encode }}"
+                                                   title="{{ __('Voir le détail', 'veilletool') }}">{{ slice.label }}</a>
+                                            {% else %}
+                                                <a href="{{ list_url }}?{{ current_query|merge({'view': 'cards', 'tech': slice_value, 'start': null})|filter(v => v is not empty)|url_encode }}">
+                                                    {{ slice.label }}
+                                                </a>
+                                            {% endif %}
                                         </td>
                                         <td class="text-end">{{ slice.count }}</td>
                                         <td class="text-end text-secondary">{{ slice.share }} %</td>

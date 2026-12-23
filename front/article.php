@@ -13,6 +13,7 @@ use Glpi\Application\View\TemplateRenderer;
 use Glpi\Kernel\Kernel;
 use GlpiPlugin\Veilletool\Article;
 use GlpiPlugin\Veilletool\Cards\ArticleQuery;
+use GlpiPlugin\Veilletool\Cards\ListFilters;
 use GlpiPlugin\Veilletool\Category;
 use GlpiPlugin\Veilletool\FilterPreset;
 use GlpiPlugin\Veilletool\FollowedTechnology;
@@ -36,6 +37,9 @@ Session::checkRight(Article::$rightname, READ);
 $users_id       = (int) Session::getLoginUserID();
 $favorites_only = (int) ($_REQUEST['favorites'] ?? 0) === 1;
 
+// L'observatoire s'ouvre sur les 7 derniers jours ; les favoris, sur tout.
+$period_default = $favorites_only ? 'all' : ArticleQuery::DEFAULT_PERIOD;
+
 // --------------------------------------------------------------------------
 // Actions (marquage lu / non lu de masse)
 // --------------------------------------------------------------------------
@@ -50,12 +54,22 @@ if (isset($_POST['mark_all_read'])) {
         'date_from'      => (string) ($_POST['from'] ?? ''),
         'date_to'        => (string) ($_POST['to'] ?? ''),
         'followed_only'  => (int) ($_POST['followed'] ?? 0) === 1,
+        'period'         => ArticleQuery::normalizePeriod(
+            isset($_POST['period']) ? (string) $_POST['period'] : null,
+            $period_default
+        ),
         'favorites_only' => $favorites_only,
         'unread_only'    => true,
         'users_id'       => $users_id,
     ] + Statistics::toArticleFilters(
         Statistics::parseTechnologyFilter((string) ($_POST['tech'] ?? ''))
     );
+
+    // Même filtre de plugin que la liste affichée : on ne marque que ce qu'on voit.
+    $plug = ListFilters::normalizeKey((string) ($_POST['plug'] ?? ''));
+    if ($plug !== '') {
+        $filters['article_ids'] = ListFilters::collect($plug, $users_id)['article_ids'];
+    }
 
     // Les cartes marquées sortent du filtre « non lues » : on repart donc
     // toujours du premier lot, avec une borne de sécurité.
@@ -173,10 +187,11 @@ if ($categories_id > 0 && !isset($categories[$categories_id])) {
 // Tri des cartes : par score d'intérêt par défaut - réglage de
 // l'administrateur -, ou par date si l'utilisateur préfère s'en passer.
 // Son choix est mémorisé dans sa session, comme le mode d'affichage.
-if (array_key_exists('sort', $_GET)) {
-    $_SESSION['plugin_veilletool_sort'] = ArticleQuery::normalizeSort((string) $_GET['sort']);
-}
-$sort = ArticleQuery::normalizeSort((string) ($_SESSION['plugin_veilletool_sort'] ?? ''));
+// 1.16.0 : « plug:<clé> » = cartes d'un filtre de plugin d'abord (ex. : celles
+// qui touchent notre parc), puis le tri par défaut.
+$sort_raw  = array_key_exists('sort', $_GET) ? (string) $_GET['sort'] : (string) ($_SESSION['plugin_veilletool_sort'] ?? '');
+$sort_plug = str_starts_with($sort_raw, 'plug:') ? ListFilters::normalizeKey(substr($sort_raw, 5)) : '';
+$sort      = $sort_plug !== '' ? 'plug:' . $sort_plug : ArticleQuery::normalizeSort($sort_raw);
 $_SESSION['plugin_veilletool_sort'] = $sort;
 
 $filters = [
@@ -188,10 +203,41 @@ $filters = [
     'followed_only'  => (int) ($_GET['followed'] ?? 0) === 1,
     'date_from'      => ArticleQuery::normalizeDate((string) ($_GET['from'] ?? '')),
     'date_to'        => ArticleQuery::normalizeDate((string) ($_GET['to'] ?? '')),
+    'period'         => ArticleQuery::normalizePeriod(
+        isset($_GET['period']) ? (string) $_GET['period'] : null,
+        $period_default
+    ),
     'favorites_only' => $favorites_only,
-    'sort'           => $sort,
+    'sort'           => $sort_plug !== '' ? ArticleQuery::normalizeSort('') : $sort,
     'users_id'       => $users_id,
 ];
+
+// Début effectif de la période glissante (les dates saisies l'emportent).
+$period_from = $filters['date_from'] === '' && $filters['date_to'] === ''
+    ? ArticleQuery::periodStart($filters['period'])
+    : '';
+
+// Filtres proposés par d'autres plugins (« touchent notre parc »…).
+$plug         = ListFilters::normalizeKey((string) ($_GET['plug'] ?? ''));
+$list_filters = ListFilters::collect($plug, $users_id);
+if ($list_filters['article_ids'] !== null) {
+    $filters['article_ids'] = $list_filters['article_ids'];
+}
+$sort_modes = ArticleQuery::getSortModes();
+foreach ($list_filters['options'] as $key => $option) {
+    $sort_modes['plug:' . $key] = sprintf(__('%s d\'abord', 'veilletool'), $option['label']);
+}
+if ($sort_plug !== '') {
+    if (!isset($list_filters['options'][$sort_plug])) {
+        // Filtre disparu (plugin désactivé) : tri par défaut.
+        $sort = ArticleQuery::normalizeSort('');
+        $_SESSION['plugin_veilletool_sort'] = $sort;
+    } else {
+        $filters['first_ids'] = $sort_plug === $plug
+            ? (array) $list_filters['article_ids']
+            : (array) ListFilters::collect($sort_plug, $users_id)['article_ids'];
+    }
+}
 
 // Vue demandée : cartes, liste tabulaire ou statistiques.
 // Le choix est mémorisé dans la session pour être retrouvé d'une visite à
@@ -265,7 +311,9 @@ TemplateRenderer::getInstance()->display('@veilletool/articles.html.twig', [
     'page_title'     => $page_title,
     'view'           => $view,
     'sort'           => $sort,
-    'sort_modes'     => ArticleQuery::getSortModes(),
+    'sort_modes'     => $sort_modes,
+    'stats_next_level' => $stats === null ? '' : Statistics::nextLevel($stats['level']),
+    'has_assets_column' => $list_filters['options'] !== [],
     'followed_count' => count(FollowedTechnology::getAll()),
     'stats'          => $stats,
     'stats_levels'      => Statistics::getLevels(),
@@ -281,6 +329,12 @@ TemplateRenderer::getInstance()->display('@veilletool/articles.html.twig', [
     'categories'     => $categories,
     'sources'        => $sources,
     'filters'        => $filters,
+    'periods'        => ArticleQuery::getPeriods(),
+    'period_default' => $period_default,
+    'period_from'    => $period_from,
+    'plug'           => $plug,
+    'plug_options'   => $list_filters['options'],
+    'plug_unavailable' => $list_filters['unavailable'],
     'favorites_only' => $favorites_only,
     'total'          => $total,
     'start'          => $start,

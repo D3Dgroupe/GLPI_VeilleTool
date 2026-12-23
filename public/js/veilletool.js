@@ -636,12 +636,17 @@
             var level = target.dataset.veilleChartLevel || '';
             var otherLabel = target.dataset.veilleChartOther || '';
             var otherValue = target.dataset.veilleChartOtherValue || '';
+            // Descente : un clic montre le niveau suivant de la part choisie ;
+            // au dernier niveau (ou sur « Autre »), il ouvre les cartes.
+            var drill = target.dataset.veilleChartDrillUrl || '';
 
             if (template !== '' && level !== '') {
                 target.style.cursor = 'pointer';
                 chart.on('click', function (params) {
-                    var value = params.name === otherLabel ? otherValue : level + ':' + params.name;
-                    window.location.href = template.replace('__TECH__', encodeURIComponent(value));
+                    var isOther = params.name === otherLabel;
+                    var value = isOther ? otherValue : level + ':' + params.name;
+                    var url = drill !== '' && !isOther ? drill : template;
+                    window.location.href = url.replace('__TECH__', encodeURIComponent(value));
                 });
             }
 

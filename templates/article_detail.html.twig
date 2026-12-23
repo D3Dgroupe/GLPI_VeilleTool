@@ -32,7 +32,9 @@
                 {% endfor %}
             </div>
 
-            <h1 class="h2">{{ card.name }}</h1>
+            {# Même titre que dans la liste : celui proposé par un plugin s'il existe ; le titre d'origine est
+               dans « Article d'origine ». #}
+            <h1 class="h2">{{ card.display_title ?: card.name }}</h1>
 
             <div class="text-secondary mb-3">
                 <i class="ti {{ card.is_manual ? 'ti-pencil' : 'ti-rss' }} me-1"></i>{{ card.source_name }}
@@ -79,6 +81,10 @@
             {# le détail du calcul et la confiance des rapprochements ont      #}
             {# leur place.                                                     #}
             {# ------------------------------------------------------------ #}
+            {# Avec un bloc de plugin, ce classement (utile pour trier la liste) est replié, comme l'article d'origine. #}
+            {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
+            <details class="veille-ranking mb-3" {{ fold_article ? '' : 'open' }}>
+            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Classement dans la veille (score d\'intérêt, technologies reconnues)', 'veilletool') }}</summary>
             <div class="row g-3 mb-3">
                 <div class="col-12 col-lg-6">
                     <div class="card card-sm h-100">
@@ -208,12 +214,21 @@
                     </div>
                 </div>
             </div>
+            </details>
 
             {# Avec un bloc de plugin, l'article d'origine est replié à la fin. #}
-            {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
             <details class="veille-original-article" {{ fold_article ? '' : 'open' }}>
             <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Article d\'origine', 'veilletool') }}</summary>
             <div class="veille-content">
+                {% if card.display_title %}
+                    <p class="fw-bold veille-original-title">{{ __('Titre d\'origine : %s', 'veilletool')|format(card.name) }}</p>
+                    {% if card.url is not empty %}
+                        <p class="veille-original-link">
+                            <i class="ti ti-external-link me-1"></i>{{ __('Lien d\'origine :', 'veilletool') }}
+                            <a href="{{ card.url }}" target="_blank" rel="noopener noreferrer">{{ card.url }}</a>
+                        </p>
+                    {% endif %}
+                {% endif %}
                 {# Les liens du contenu ouvrent un nouvel onglet : ils
                    renvoient hors de GLPI, et on ne doit pas perdre la carte
                    qu'on est en train de lire. #}

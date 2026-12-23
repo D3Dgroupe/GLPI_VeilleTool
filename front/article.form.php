@@ -418,7 +418,7 @@ if ($card === null) {
 }
 
 Html::header(
-    $card['name'],
+    $card['display_title'] !== '' ? $card['display_title'] : $card['name'],
     '',
     Menu::SECTOR,
     Menu::ITEM_ARTICLES

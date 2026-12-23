@@ -681,8 +681,11 @@ tr:hover > .veille-sort-cell .veille-sort-handle {
     font-size: .75rem;
     font-weight: 600;
     line-height: 1.5;
-    background: var(--tblr-bg-surface-secondary, rgba(0, 0, 0, .05));
-    color: var(--tblr-secondary, #6c757d);
+    /* Fond transparent teinté + texte du thème : lisible en clair comme en
+       sombre (les fonds « -lt » de Tabler restent clairs en thème sombre). */
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    color: var(--tblr-body-color, #1d273b);
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
     text-decoration: none;
 }
 
@@ -690,27 +693,47 @@ tr:hover > .veille-sort-cell .veille-sort-handle {
     margin-left: .15rem;
     padding: 0 .35rem;
     border-radius: .6rem;
-    background: rgba(0, 0, 0, .08);
+    background: color-mix(in srgb, currentColor 22%, transparent);
     font-variant-numeric: tabular-nums;
 }
 
-.veille-ext-badge[data-veille-level="critique"] {
-    background: var(--tblr-red-lt, #fbebeb);
+.veille-ext-badge[data-veille-level="critique"],
+.veille-ext-badge[data-veille-level="erreur"] {
     color: var(--tblr-red, #d63939);
 }
 
 .veille-ext-badge[data-veille-level="pertinente"] {
-    background: var(--tblr-orange-lt, #fef0e6);
     color: var(--tblr-orange, #f76707);
 }
 
 .veille-ext-badge[data-veille-level="a_surveiller"] {
-    background: var(--tblr-yellow-lt, #fdf2d7);
     color: var(--tblr-yellow, #f59f00);
 }
 
+.veille-ext-badge[data-veille-level="non_pertinente"] {
+    color: var(--tblr-green, #2fb344);
+}
+
 .veille-ext-badge[data-veille-level="erreur"] {
-    background: var(--tblr-red-lt, #fbebeb);
-    color: var(--tblr-red, #d63939);
     font-weight: 400;
+}
+
+/* Pastilles colorées d'un tableau de plugin (contrat 1.1, `chips`) : même
+   principe, lisibles en thème sombre. */
+.veille-chip {
+    background: color-mix(in srgb, currentColor 14%, transparent) !important;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    color: var(--tblr-body-color, #1d273b) !important;
+    font-weight: 500;
+}
+
+.veille-chip[data-tone="danger"]  { color: var(--tblr-red, #d63939) !important; font-weight: 700; }
+.veille-chip[data-tone="warning"] { color: var(--tblr-orange, #f76707) !important; }
+.veille-chip[data-tone="success"] { color: var(--tblr-green, #2fb344) !important; }
+
+/* Colonne « Notre parc » de la vue liste. */
+.veille-list-assets .badge {
+    background: color-mix(in srgb, var(--tblr-red, #d63939) 16%, transparent);
+    color: var(--tblr-red, #d63939);
+    border: 1px solid color-mix(in srgb, var(--tblr-red, #d63939) 40%, transparent);
 }

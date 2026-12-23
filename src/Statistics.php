@@ -43,6 +43,18 @@ class Statistics
      *
      * @return array<string, string>
      */
+    /**
+     * Niveau suivant pour la descente dans le camembert, ou chaîne vide au
+     * dernier niveau (un clic ouvre alors les cartes).
+     */
+    public static function nextLevel(string $level): string
+    {
+        $order = array_keys(self::getLevels());
+        $i     = array_search($level, $order, true);
+
+        return $i === false || !isset($order[$i + 1]) ? '' : $order[$i + 1];
+    }
+
     public static function getLevels(): array
     {
         return [
@@ -212,6 +224,20 @@ class Statistics
 
         if ($level === self::LEVEL_TECHNOLOGY) {
             $where[] = ['NOT' => ['name' => '']];
+        }
+
+        // Descente (1.16.0) : après un clic sur « Windows » (famille), seules les
+        // technologies de Windows sont découpées, pas celles d'une autre famille
+        // portée par les mêmes cartes.
+        $parent_level = (string) ($filters['tech_level'] ?? '');
+        $parent_label = (string) ($filters['tech_label'] ?? '');
+        $order        = array_keys(self::getLevels());
+        if (
+            $parent_label !== ''
+            && in_array($parent_level, $order, true)
+            && array_search($parent_level, $order, true) < array_search($level, $order, true)
+        ) {
+            $where[] = [$parent_level => $parent_label];
         }
 
         $counts   = [];
