@@ -16,6 +16,7 @@ use GlpiPlugin\Veilletool\Article;
 use GlpiPlugin\Veilletool\Article_Category;
 use GlpiPlugin\Veilletool\Article_Technology;
 use GlpiPlugin\Veilletool\Cards\ArticleDecorator;
+use GlpiPlugin\Veilletool\Cards\CardDetail;
 use GlpiPlugin\Veilletool\Comment;
 use GlpiPlugin\Veilletool\Favorite;
 use GlpiPlugin\Veilletool\Feed\PageContent;
@@ -440,6 +441,8 @@ if (isset($_GET['edit']) && Session::haveRight(Article::$rightname, UPDATE)) {
         'can_classify' => Session::haveRight(Technology::$rightname, UPDATE),
         'ai_levels'   => AiPrompt::getLevels(),
         'ai_level'    => AiPrompt::LEVEL_SUMMARY,
+        // Bloc d'un autre plugin (hook veilletool_card_detail), null sans lui.
+        'plugin_detail' => CardDetail::collect($id, $users_id),
     ]);
 }
 
