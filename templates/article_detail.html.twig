@@ -84,7 +84,10 @@
             {# Avec un bloc de plugin, ce classement (utile pour trier la liste) est replié, comme l'article d'origine. #}
             {% set fold_article = plugin_detail is not empty and plugin_detail.fold_article %}
             <details class="veille-ranking mb-3" {{ fold_article ? '' : 'open' }}>
-            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">{{ __('Classement dans la veille (score d\'intérêt, technologies reconnues)', 'veilletool') }}</summary>
+            <summary class="h3 mb-2 {{ fold_article ? '' : 'd-none' }}">
+                {{ __('Classement dans la veille', 'veilletool') }}
+                {% if card.is_classified %}— {{ __('score d\'intérêt', 'veilletool') }} {{ card.interest_score }}/100, {{ __('pourquoi ?', 'veilletool') }}{% endif %}
+            </summary>
             <div class="row g-3 mb-3">
                 <div class="col-12 col-lg-6">
                     <div class="card card-sm h-100">
@@ -99,31 +102,34 @@
                                       style="background-color: {{ card.priority.color }}; color: {{ card.priority.text_color }}">
                                     <i class="{{ card.priority.icon }} me-1"></i>{{ card.priority.label }}
                                 </span>
-                                <span class="veille-score-value text-secondary">{{ card.interest_score }}<small>/100</small></span>
+                                <span class="veille-score-value text-secondary">{{ card.is_classified ? card.interest_score : '—' }}<small>/100</small></span>
                                 <span class="veille-score-bar" aria-hidden="true">
                                     <span class="veille-score-fill"
                                           style="width: {{ card.interest_score }}%; background-color: {{ card.priority.color }}"></span>
                                 </span>
                             </div>
-
-                            <table class="table table-sm table-vcenter mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>{{ __('Composante', 'veilletool') }}</th>
-                                        <th class="text-end">{{ __('Note', 'veilletool') }}</th>
-                                        <th class="text-end">{{ __('Poids', 'veilletool') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for part in card.score_detail %}
-                                        <tr>
-                                            <td>{{ part.label }}</td>
-                                            <td class="text-end">{{ part.value }}</td>
-                                            <td class="text-end text-secondary">{{ part.weight }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                            {# 1.17.0 : score donné par l'IA, avec sa raison. #}
+                            <p class="mb-0 text-secondary small veille-score-reason">
+                                {% if card.is_classified %}
+                                    <i class="ti ti-sparkles me-1"></i>{{ card.score_reason ?: __('Score donné par l\'IA.', 'veilletool') }}
+                                {% else %}
+                                    <i class="ti ti-hourglass me-1"></i>{{ __('Pas encore classée par l\'IA : thèmes, technologies et score arrivent après l\'analyse.', 'veilletool') }}
+                                {% endif %}
+                            </p>
+                            {# 1.17.0 : la grille donnée à l'IA, tranche de la carte en évidence. #}
+                            {% if card.is_classified %}
+                                <div class="small mt-2 veille-score-grid">
+                                    <div class="fw-bold mb-1">{{ __('Pourquoi ce score ? La grille suivie par l\'IA :', 'veilletool') }}</div>
+                                    <ul class="list-unstyled mb-1">
+                                        {% for b in card.score_bands %}
+                                            <li class="{{ b.current ? 'fw-bold veille-score-band-current' : 'text-secondary' }}">
+                                                <i class="ti {{ b.current ? 'ti-arrow-right' : 'ti-point' }} me-1"></i>{{ b.min }} à {{ b.max }} : {{ b.label }}{{ b.current ? ' ← ' ~ __('cette carte', 'veilletool') : '' }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="text-secondary">{{ __('L\'IA ne lit que l\'avis public (jamais notre parc). La gravité de la carte peut aussi tenir compte de nos postes touchés.', 'veilletool') }}</div>
+                                </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -132,7 +138,7 @@
                     <div class="card card-sm h-100">
                         <div class="card-header">
                             <h3 class="card-title">
-                                <i class="ti ti-binary-tree me-1"></i>{{ __('Technologies reconnues', 'veilletool') }}
+                                <i class="ti ti-binary-tree me-1"></i>{{ __('Technologies (données par l\'IA)', 'veilletool') }}
                             </h3>
                         </div>
                         <div class="card-body">

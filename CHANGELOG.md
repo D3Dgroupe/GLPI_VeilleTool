@@ -7,6 +7,31 @@ versionnage [SemVer](https://semver.org/lang/fr/).
 
 ---
 
+## [1.17.0] - 2026-12-22
+
+### Modifié (demande de Kevin : l'ancien classement n'était plus bon)
+
+- **Thèmes, technologies et score d'intérêt donnés par l'IA** (plugin AIHub,
+  étape « classement ») : `PublicApiV1` 1.2 ajoute `getClassificationChoices()`
+  (thèmes actifs, familles du référentiel) et `classify()`. VeilleTool ne garde
+  que des thèmes et familles de ses listes, et rattache lui-même les noms de
+  technologies à son référentiel ; un nom général (« Windows 11 ») est rangé
+  dans la famille de ses versions précises (« Windows 11 24H2 »…), pour que le
+  camembert descende de « Windows - Client » à « Windows 10 », « Windows 11 ».
+- **Score** = score de l'IA (0 à 100) avec sa raison (`score_ai`,
+  `score_reason`) ; carte pas encore classée = « À classer », en dernier dans
+  le tri. Index `score_order` reconstruit sur `score_ai`.
+- **Ancien classement retiré** : plus de thèmes hérités du flux ni de
+  catégories RSS, plus de rapprochement par mots-clés sur tout le texte (la
+  réindexation ne touche plus à rien), plus de score pondéré ni de fraîcheur
+  (poids masqués sur la page du barème ; niveaux, couleurs et seuils gardés).
+- **Mise à jour** : l'ancien classement automatique est **effacé** (thèmes des
+  cartes collectées, technologies non ajoutées à la main, composantes du
+  score). Les choix faits à la main restent.
+- Envoi des listes de thèmes à un fournisseur d'IA externe validé par l'expert
+  cyber le 22/12.
+- Carte : « Pourquoi ce score ? » sous la raison de l'IA, avec la grille de notation suivie par l'IA (même grille que l'étape 1c d'AIHub) et la tranche de la carte en évidence ; le titre replié du classement montre le score.
+
 ## [1.16.0] - 2026-12-21
 
 ### Ajouté

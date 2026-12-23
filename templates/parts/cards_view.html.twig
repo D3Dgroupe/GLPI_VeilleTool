@@ -20,7 +20,9 @@
              {% if favorites_only %}data-veille-drop-unfavorited{% endif %}
              {% if filters.unread_only %}data-veille-drop-read{% endif %}>
             {% for card in articles %}
-                {% set score_title = __('Score d\'intérêt', 'veilletool') ~ ' : ' ~ card.interest_score ~ '/100' %}
+                {% set score_title = card.is_classified
+                    ? __('Score d\'intérêt donné par l\'IA', 'veilletool') ~ ' : ' ~ card.interest_score ~ '/100' ~ (card.score_reason ? ' - ' ~ card.score_reason : '')
+                    : __('Pas encore classée par l\'IA', 'veilletool') %}
                 {% for part in card.score_detail %}
                     {% set score_title = score_title ~ ' · ' ~ part.label ~ ' ' ~ part.value
                         ~ ' (' ~ __('poids', 'veilletool') ~ ' ' ~ part.weight ~ ')' %}
@@ -109,7 +111,7 @@
                                   style="background-color: {{ card.priority.color }}; color: {{ card.priority.text_color }}">
                                 <i class="{{ card.priority.icon }} me-1"></i>{{ card.priority.label }}
                             </span>
-                            <span class="veille-score-value text-secondary">{{ card.interest_score }}<small>/100</small></span>
+                            <span class="veille-score-value text-secondary">{{ card.is_classified ? card.interest_score : '—' }}<small>/100</small></span>
                         </div>
 
                         <div class="card-footer veille-card-actions d-flex align-items-center gap-2">

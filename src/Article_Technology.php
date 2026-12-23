@@ -361,15 +361,10 @@ class Article_Technology extends CommonDBTM
         ?TechnologyMatcher $matcher = null,
         bool $may_exist = true
     ): array {
-        $articles_id = (int) ($card['id'] ?? 0);
-
-        if ($articles_id <= 0) {
-            return ['links' => 0, 'confidence' => 0];
-        }
-
-        $matcher ??= TechnologyMatcher::getInstance();
-
-        return self::setForArticle($articles_id, $matcher->match($card), $may_exist);
+        // 1.17.0 : plus de rapprochement par mots-clés sur tout le texte (il
+        // n'était plus bon, demande de Kevin) : les technologies viennent de
+        // l'IA (PublicApiV1::classify()). Une réindexation ne touche plus à rien.
+        return ['links' => 0, 'confidence' => 0];
     }
 
     /**

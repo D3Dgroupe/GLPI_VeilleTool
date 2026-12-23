@@ -211,8 +211,8 @@ final class FeedImporter
             'origin'                       => $origin,
             'date_published'               => $entry['published'],
             'users_id'                     => (int) ($source->fields['users_id'] ?? 0),
-            'categories'                   => $this->resolveCategories((array) $item['categories'], $inherited),
-            '_categories_defined'          => 1,
+            // 1.17.0 : les thèmes sont donnés par l'IA après la collecte (plus
+            // d'héritage des thèmes du flux ni des catégories RSS).
         ];
     }
 

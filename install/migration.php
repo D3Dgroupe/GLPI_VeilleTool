@@ -20,6 +20,7 @@
 
 use Glpi\DBAL\QueryExpression;
 use GlpiPlugin\Veilletool\Article;
+use GlpiPlugin\Veilletool\Article_Category;
 use GlpiPlugin\Veilletool\Article_Technology;
 use GlpiPlugin\Veilletool\Category;
 use GlpiPlugin\Veilletool\Score;
@@ -112,6 +113,10 @@ function plugin_veilletool_doMigration(Migration $migration, string $from_versio
 
     if (version_compare($from_version, '1.13.0', '<')) {
         plugin_veilletool_migrateTo1130($migration);
+    }
+
+    if (version_compare($from_version, '1.17.0', '<')) {
+        plugin_veilletool_migrateTo1170($migration);
     }
 
     // L'index de tri de l'observatoire, introduit en 1.9.1.
@@ -857,6 +862,39 @@ function plugin_veilletool_migrateTo1130(Migration $migration)
         'after' => 'date_content_fetched',
     ]);
     $migration->migrationOneTable($articles);
+}
+
+/**
+ * Vers la 1.17.0 : thèmes, technologies et score d'intérêt donnés par l'IA
+ * (demande de Kevin, 22/12/2026).
+ *
+ * L'ancien classement automatique (thèmes hérités du flux, technologies
+ * trouvées par mots-clés dans le texte, score pondéré source / technologie /
+ * thème / fraîcheur) n'était plus bon : il est **effacé**. Seuls restent les
+ * choix faits à la main (technologies ajoutées à la main, thèmes des cartes
+ * saisies à la main). Les cartes attendent ensuite le classement de l'IA.
+ */
+function plugin_veilletool_migrateTo1170(Migration $migration)
+{
+    /** @var \DBmysql $DB */
+    global $DB;
+
+    $articles = Article::getTable();
+    $migration->addField($articles, 'score_ai', 'int DEFAULT NULL', ['after' => 'is_indexed']);
+    $migration->addField($articles, 'score_reason', "varchar(500) NOT NULL DEFAULT ''", ['after' => 'score_ai']);
+    $migration->addField($articles, 'date_classified', 'timestamp NULL DEFAULT NULL', ['after' => 'score_reason']);
+    $migration->migrationOneTable($articles);
+
+    $DB->delete(Article_Technology::getTable(), ['is_manual' => 0]);
+    $DB->delete(Article_Category::getTable(), [
+        'plugin_veilletool_articles_id' => new \Glpi\DBAL\QuerySubQuery([
+            'SELECT' => 'id',
+            'FROM'   => $articles,
+            'WHERE'  => ['NOT' => ['origin' => Article::ORIGIN_MANUAL]],
+        ]),
+    ]);
+    $DB->update($articles, ['score_source' => 0, 'score_technology' => 0, 'score_category' => 0, 'is_indexed' => 1], [new \Glpi\DBAL\QueryExpression('1 = 1')]);
+    $migration->displayMessage(__('Ancien classement automatique effacé : thèmes, technologies et score viennent désormais de l\'IA.', 'veilletool'));
 }
 
 /**

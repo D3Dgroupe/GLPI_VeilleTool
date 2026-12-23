@@ -737,3 +737,11 @@ tr:hover > .veille-sort-cell .veille-sort-handle {
     color: var(--tblr-red, #d63939);
     border: 1px solid color-mix(in srgb, var(--tblr-red, #d63939) 40%, transparent);
 }
+
+/* 1.17.0 : grille du score, tranche de la carte en évidence (lisible en thème clair et sombre). */
+.veille-score-band-current {
+    color: var(--tblr-body-color);
+    background: color-mix(in srgb, var(--tblr-primary) 14%, transparent);
+    border-radius: 4px;
+    padding: 0 4px;
+}

@@ -14,6 +14,14 @@ use Glpi\DBAL\QueryExpression;
 /**
  * Score d'intérêt d'une carte et priorité qui en découle.
  *
+ * **1.17.0 : le score est donné par l'IA** (colonne `score_ai`, de 0 à 100,
+ * avec sa raison dans `score_reason`), via `PublicApiV1::classify()`. Une
+ * carte pas encore classée a un score nul (`null`) et passe en dernier dans le
+ * tri par score. L'ancien calcul pondéré décrit ci-dessous n'est plus utilisé
+ * pour le score (demande de Kevin) ; seuls les niveaux de priorité, leurs
+ * couleurs et leurs seuils restent réglables.
+ *
+ * Ancien calcul (jusqu'à la 1.16) :
  * Le score agrège quatre composantes, chacune notée sur 100 :
  *
  * - **source** - la note d'intérêt du flux dont la carte provient.
@@ -368,12 +376,33 @@ class Score
      */
     public static function fromRow(array $row): int
     {
-        return self::combine([
-            'source'     => (int) ($row['score_source'] ?? 0),
-            'technology' => (int) ($row['score_technology'] ?? 0),
-            'category'   => (int) ($row['score_category'] ?? 0),
-            'freshness'  => self::freshness((string) ($row['date_published'] ?? '')),
-        ]);
+        return self::isClassified($row) ? max(0, min(100, (int) $row['score_ai'])) : 0;
+    }
+
+    /**
+     * Grille de notation donnée à l'IA (1.17.0, pour expliquer le score dans la carte). Même grille que la consigne
+     * de l'étape 1c d'AIHub (PromptCatalog, CLASSIFICATION) : à garder identique.
+     *
+     * @return list<array{min: int, max: int, label: string, current: bool}>
+     */
+    public static function bands(?int $score): array
+    {
+        $bands = [
+            [90, 100, __('faille critique ou activement exploitée sur un produit très répandu', 'veilletool')],
+            [70, 89, __('faille haute ou correctif important à appliquer', 'veilletool')],
+            [50, 69, __('faille moyenne, fin de support, changement à prévoir', 'veilletool')],
+            [30, 49, __('nouveauté ou réglementation utile à connaître', 'veilletool')],
+            [0, 29, __('information générale peu utile', 'veilletool')],
+        ];
+
+        return array_map(static fn (array $b): array => ['min' => $b[0], 'max' => $b[1], 'label' => $b[2],
+            'current' => $score !== null && $score >= $b[0] && $score <= $b[1]], $bands);
+    }
+
+    /** Vrai si l'IA a donné un score à la carte (1.17.0). */
+    public static function isClassified(array $row): bool
+    {
+        return isset($row['score_ai']) && $row['score_ai'] !== '' && is_numeric($row['score_ai']);
     }
 
     /**
@@ -409,6 +438,9 @@ class Score
      */
     public static function explain(array $row): array
     {
+        // 1.17.0 : plus de composantes, le score vient de l'IA (raison dans `score_reason`).
+        return [];
+
         $weights = self::getWeights();
 
         $values = [
@@ -463,7 +495,7 @@ class Score
      */
     public static function orderColumns(): array
     {
-        return ['score_source', 'score_technology', 'score_category', 'date_published'];
+        return ['score_ai', 'date_published'];
     }
 
     /**
@@ -481,6 +513,9 @@ class Score
      */
     public static function sqlExpression(string $table): QueryExpression
     {
+        // 1.17.0 : score de l'IA ; carte pas encore classée = -1 (en dernier).
+        return new QueryExpression(sprintf('COALESCE(%s, -1)', DBmysql::quoteName($table . '.score_ai')));
+
         $weights = self::getWeights();
         $total   = array_sum($weights);
 
@@ -603,47 +638,9 @@ class Score
         bool $indexed = true,
         array $current = []
     ): int {
-        /** @var \DBmysql $DB */
-        global $DB;
-
-        $articles_id = (int) ($card['id'] ?? 0);
-        if ($articles_id <= 0) {
-            return 0;
-        }
-
-        $components = self::computeStoredComponents($card, $known);
-
-        // Une collecte repasse sur des dizaines de cartes dont rien n'a
-        // bougé : leur réécrire les mêmes valeurs coûte une écriture, un
-        // verrou et une ligne de journal binaire pour rien.
-        $unchanged = $current !== []
-            && (!$indexed || (int) ($current['is_indexed'] ?? 0) === 1);
-
-        if ($unchanged) {
-            foreach ($components as $column => $value) {
-                if ((int) ($current[$column] ?? -1) !== $value) {
-                    $unchanged = false;
-                    break;
-                }
-            }
-        }
-
-        if (!$unchanged) {
-            // La carte sort de la file de reclassement : ses composantes
-            // reflètent désormais l'état du référentiel et des notes
-            // d'intérêt.
-            $DB->update(
-                Article::getTable(),
-                $indexed ? $components + ['is_indexed' => 1] : $components,
-                ['id' => $articles_id]
-            );
-        }
-
-        return self::combine([
-            'source'     => $components['score_source'],
-            'technology' => $components['score_technology'],
-            'category'   => $components['score_category'],
-            'freshness'  => self::freshness((string) ($card['date_published'] ?? '')),
-        ]);
+        // 1.17.0 : plus de composantes calculées à l'enregistrement : le score
+        // est donné par l'IA (PublicApiV1::classify()). Appel gardé pour la
+        // compatibilité des appelants.
+        return self::fromRow($current);
     }
 }

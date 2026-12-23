@@ -320,6 +320,10 @@ class Article extends CommonDBTM
      */
     private function indexTechnologies(bool $may_exist = true): int
     {
+        // 1.17.0 : plus de rapprochement par mots-clés sur le texte ; les
+        // technologies sont données par l'IA (PublicApiV1::classify()).
+        return 0;
+
         return Article_Technology::indexArticle(
             [
                 'id'      => (int) $this->fields['id'],
